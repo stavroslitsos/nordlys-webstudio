@@ -1,6 +1,6 @@
 import { readPortableSettings, applyPortableSettings, validatePortableSettings } from '../core/portable-settings.js?v=20261125-complete';
 import { syncNoteReview, splitNoteReview } from '../core/note-review.js?v=20261020-review';
-import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js";
+import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
 import { PromptManager } from "../promptManager.js";
 import { PromptCloudBackup } from "./prompt-cloud-backup.js";
 import { CloudBackupSession } from "./cloud-backup-session.js";
@@ -1690,7 +1690,7 @@ function initTopLevelManager() {
         ? fmt(copy.unlockedPassword, { provider: providerName })
         : exporting ? copy.exportNotice : copy.importNotice;
     const passwordForm = document.createElement("form"); passwordForm.id = "workspace-backup-form"; passwordForm.method = "dialog";
-    const passwordManager = addPasswordManagerFields(passwordForm, "Nordlys Journal – maler og arbeidsrom");
+    const passwordManager = addPasswordManagerFields(passwordForm);
     const password = document.createElement("input"); password.id = "workspace-backup-password"; password.name = "password"; password.type = "password"; password.className = "workspace-modal-field"; password.placeholder = copy.password; password.autocomplete = exporting ? "new-password" : "current-password";
     let repeat = null;
     if (exporting && !useUnlockedPassword) {

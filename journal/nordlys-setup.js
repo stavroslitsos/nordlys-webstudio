@@ -3,7 +3,7 @@ import { readPortableSettings, applyPortableSettings } from './js/core/portable-
 import { readMasterRules, saveMasterRules } from './js/core/master-rules.js?v=20261016-helfo-kilder';
 import { CloudBackupSession } from './js/features/cloud-backup-session.js';
 import { setupBundle, validateSetupBundle } from './nordlys-bundle.js?v=20261125-complete';
-import { addPasswordManagerFields, offerPasswordSave } from './js/features/backup-password-manager.js';
+import { addPasswordManagerFields, offerPasswordSave } from './js/features/backup-password-manager.js?v=20261202-one-password';
 import { PromptCloudBackup } from './js/features/prompt-cloud-backup.js';
 import { encryptKeys, decryptKeys } from './nordlys-crypto.js';
 import { PromptManager } from './js/promptManager.js';
@@ -27,7 +27,7 @@ $('clear-keys').addEventListener('click',()=>{if(!confirm('Tømme nøklene i den
 function fill(data){const raw=data?.data||data;if(!raw||typeof raw!=='object'||!Object.keys(fields).some(key=>typeof raw[key]==='string'))throw new Error('Filen inneholder ingen gjenkjennelige API-nøkler.');for(const[key,id]of Object.entries(fields)){if(typeof raw[key]==='string')$(id).value=raw[key];}status('Nøkkelfeltene er fylt. Kontroller dem og åpne arbeidsrommet.');}
 const templateTransfer=new URLSearchParams(location.search).get('templates');
 let pending=null;
-const keyPasswordManager=addPasswordManagerFields($('backup-form'),'Nordlys Journal – API-nøkler');
+const keyPasswordManager=addPasswordManagerFields($('backup-form'));
 let useSessionPassword=false;
 const reusePasswordButton=document.createElement('button');
 reusePasswordButton.type='button';reusePasswordButton.textContent='Bruk allerede opplåst Drive-passord';reusePasswordButton.hidden=true;

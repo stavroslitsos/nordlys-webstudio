@@ -1,4 +1,4 @@
-import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js";
+import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
 import { PromptManager } from "../promptManager.js";
 import { PromptCloudBackup } from "./prompt-cloud-backup.js";
 import { CloudBackupSession } from "./cloud-backup-session.js";
@@ -1103,7 +1103,7 @@ promptBackupModal.oneDriveChoice?.addEventListener("click", () => {
 promptBackupModal.googleDriveChoice?.addEventListener("click", () => {
   showPromptBackupCloudStep("googleDrive");
 });
-const promptPasswordManager = promptBackupModal.cloudStep ? addPasswordManagerFields(promptBackupModal.cloudStep, "Nordlys Journal – maler og arbeidsrom") : null;
+const promptPasswordManager = promptBackupModal.cloudStep ? addPasswordManagerFields(promptBackupModal.cloudStep) : null;
 promptBackupModal.cloudStep?.addEventListener("submit", event => { event.preventDefault(); });
 promptBackupModal.cloudAction?.addEventListener("click", event => { event.preventDefault(); runPromptCloudAction(); });
 [promptBackupModal.password, promptBackupModal.passwordConfirm].forEach(input => {

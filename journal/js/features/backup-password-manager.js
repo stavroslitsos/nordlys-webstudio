@@ -1,6 +1,8 @@
 // Passwords are handed only to the browser's password manager, after a
 // successful backup operation. Never persist them in localStorage or logs.
-export function addPasswordManagerFields(form, identity) {
+export const BACKUP_PASSWORD_IDENTITY = 'Nordlys Journal';
+export function addPasswordManagerFields(form) {
+  const identity = BACKUP_PASSWORD_IDENTITY;
   form.autocomplete = 'on';
   const label = document.createElement('label');
   label.textContent = 'Navn i passordbehandler';
