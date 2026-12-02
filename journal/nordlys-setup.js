@@ -1,3 +1,4 @@
+import { updateSetupTemplates } from './js/core/template-setup-transfer.js?v=20261202-drive';
 import { readPortableSettings, applyPortableSettings } from './js/core/portable-settings.js?v=20261125-complete';
 import { readMasterRules, saveMasterRules } from './js/core/master-rules.js?v=20261016-helfo-kilder';
 import { CloudBackupSession } from './js/features/cloud-backup-session.js';
@@ -24,6 +25,7 @@ $('setup-form').addEventListener('submit',event=>{event.preventDefault();persist
 for (const button of document.querySelectorAll('[data-reveal]')) button.addEventListener('click',()=>{const input=$(button.dataset.reveal);input.type=input.type==='password'?'text':'password';button.textContent=input.type==='password'?'Vis':'Skjul';button.setAttribute('aria-label',`${button.textContent} ${button.dataset.reveal.startsWith('soniox')?'Soniox':'OpenAI'}-nøkkel`);});
 $('clear-keys').addEventListener('click',()=>{if(!confirm('Tømme nøklene i denne faneøkten? Sikkerhetskopier påvirkes ikke.'))return;for(const[key,id]of Object.entries(fields)){sessionStorage.removeItem(key);$(id).value='';}sessionStorage.removeItem('user_api_key');status('Nøklene er tømt.');});
 function fill(data){const raw=data?.data||data;if(!raw||typeof raw!=='object'||!Object.keys(fields).some(key=>typeof raw[key]==='string'))throw new Error('Filen inneholder ingen gjenkjennelige API-nøkler.');for(const[key,id]of Object.entries(fields)){if(typeof raw[key]==='string')$(id).value=raw[key];}status('Nøkkelfeltene er fylt. Kontroller dem og åpne arbeidsrommet.');}
+const templateTransfer=new URLSearchParams(location.search).get('templates');
 let pending=null;
 const keyPasswordManager=addPasswordManagerFields($('backup-form'),'Nordlys Journal – API-nøkler');
 let useSessionPassword=false;
@@ -66,6 +68,7 @@ $('setup-prompt-file').addEventListener('change',async()=>{
 $('backup-form').addEventListener('submit',async event=>{
  event.preventDefault();const pass=useSessionPassword?CloudBackupSession.getPassword('googleDrive'):$('backup-password').value;
  const mode=$('backup-dialog').dataset.mode,cloud=mode.startsWith('drive-'),exporting=mode==='export'||mode==='drive-export';
+ const templatesOnly=mode==='drive-template-export'||mode==='drive-template-import';
  $('backup-error').textContent='';
  if(exporting&&!useSessionPassword&&pass!==$('backup-confirm').value){$('backup-error').textContent='Passordene er ikke like.';return;}
  $('backup-submit').disabled=true;
@@ -73,7 +76,23 @@ $('backup-form').addEventListener('submit',async event=>{
   if(cloud){
    // Open Google synchronously from the user's submit, before encryption work.
    const token=await PromptCloudBackup.connect('googleDrive');
-   if(exporting){
+   if(templatesOnly){
+    const payload=await PromptCloudBackup.loadEncryptedSetup(token);
+    if(!payload)throw new Error('Fant ikke samlet oppsett i Google Drive. Lagre hele oppsettet først med «Eksporter til Drive».');
+    const existing=validateSetupBundle(await decryptKeys(payload,pass));
+    if(mode==='drive-template-export'){
+     const bundle=updateSetupTemplates(existing,readPortableSettings().templates);
+     await PromptCloudBackup.saveEncryptedSetup(token,await encryptKeys(bundle,pass));
+     const restored=validateSetupBundle(await decryptKeys(await PromptCloudBackup.loadEncryptedSetup(token),pass));
+     if(JSON.stringify(restored)!==JSON.stringify(bundle))throw new Error('Kontroll av maleksport mislyktes. Prøv igjen.');
+     status(`${bundle.settings.templates.length} maler og fraser er lagret i Google Drive. Nøkler, prompter og resten av skyoppsettet er bevart. Gjenoppretting er kontrollert. Du kan gå tilbake til journalfanen.`);
+    }else{
+     if(!existing.settings?.templates?.length)throw new Error('Skykopien inneholder ingen maler. Lokale maler er beholdt.');
+     applyPortableSettings({templates:existing.settings.templates});window.dispatchEvent(new Event('nordlys-settings-imported'));updatePromptCount();
+     status(`${existing.settings.templates.length} maler og fraser er hentet fra Google Drive. De er tilgjengelige i den åpne journalfanen.`);
+    }
+    CloudBackupSession.unlock('googleDrive',pass);
+   }else if(exporting){
     const bundle=currentBundle(),payload=await encryptKeys(bundle,pass);
     await PromptCloudBackup.saveEncryptedSetup(token,payload);
     const restored=validateSetupBundle(await decryptKeys(await PromptCloudBackup.loadEncryptedSetup(token),pass));
@@ -129,3 +148,17 @@ $('drive-load-keys').addEventListener('click',()=>openDriveKeys(false));
 updatePromptCount();
 // A workspace without session keys links directly to the Drive restore dialog.
 if(new URLSearchParams(location.search).get('restore')==='drive')openDriveKeys(false);
+
+async function openTemplateTransfer(){
+ status('Klargjør Google-innlogging …');
+ try{
+  await PromptCloudBackup.prepareGoogleSignIn();openBackup('import');
+  $('backup-dialog').dataset.mode=templateTransfer==='export'?'drive-template-export':'drive-template-import';
+  $('legacy-prompt-password-wrap').hidden=true;
+  $('backup-title').textContent=templateTransfer==='export'?'Eksporter maler til Google Drive':'Hent maler fra Google Drive';
+  $('backup-description').textContent='Bruk passordet til ditt eksisterende samlede Drive-oppsett. Bare malbiblioteket oppdateres; nøkler, prompter og øvrige innstillinger beholdes.';
+  $('backup-submit').textContent=templateTransfer==='export'?'Lagre maler i Google Drive':'Hent maler fra Google Drive';
+  status('');
+ }catch(error){status(error.message);}
+}
+if(['export','import'].includes(templateTransfer))openTemplateTransfer();
