@@ -1,4 +1,4 @@
-import { readPortableSettings, applyPortableSettings, validatePortableSettings } from '../core/portable-settings.js?v=20261125-complete';
+import { readPortableSettings, applyPortableSettings, validatePortableSettings } from '../core/portable-settings.js?v=20261204-call-audio';
 import { syncNoteReview, splitNoteReview } from '../core/note-review.js?v=20261020-review';
 import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
 import { PromptManager } from "../promptManager.js";
@@ -19,7 +19,7 @@ const DRAFT_SAVE_DEBOUNCE_MS = 750;
 const MAX_PRESETS = 12;
 
 const VALUE_IDS = [
-  "transcribeProvider", "sonioxSpeakerLabels", "sonioxRegion",
+  "transcribeProvider", "sonioxSpeakerLabels", "sonioxRegion", "audioCaptureMode",
   "noteProvider", "noteProviderMode", "openaiModel",
   "bedrockModel", "requestyModel", "gpt5Reasoning",
   "requestyNanoReasoning", "promptSlot",
@@ -819,10 +819,10 @@ function initTopLevelManager() {
     const frame = document.createElement("iframe");
     frame.className = "workspace-preset-frame is-parked";
     frame.title = definition.name;
-    frame.allow = "microphone; clipboard-read; clipboard-write";
+    frame.allow = "microphone; display-capture; clipboard-read; clipboard-write";
     const url = new URL(window.location.href);
     url.searchParams.set("workspacePresetFrame", definition.id);
-    url.searchParams.set("workspaceVersion", "20261125-complete");
+    url.searchParams.set("workspaceVersion", "20261204-call-audio");
     url.hash = "";
     frame.src = url.toString();
     frameHost.appendChild(frame);

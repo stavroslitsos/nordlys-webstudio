@@ -1,5 +1,5 @@
 import { syncNoteReview, splitNoteReview } from './core/note-review.js?v=20261020-review';
-import { getRecordingLifecycle, requestRecordingAction, resetRecordingLifecycle } from './core/recording-lifecycle.js';
+import { getRecordingLifecycle, requestRecordingAction, resetRecordingLifecycle } from './core/recording-lifecycle.js?v=20261204-call-audio';
 import { hasNonEmptyText } from './core/text-performance.js';
 import {
   disposeWorkspaceResources as disposeRegisteredWorkspaceResources,
@@ -30,7 +30,7 @@ import {
   resolveNoteInitExportName as resolveNoteInitExportNameFromRegistry,
   resolveNoteModulePath as resolveNoteModulePathFromRegistry,
   resolveTranscribeModulePath as resolveTranscribeModulePathFromRegistry,
-} from './core/provider-registry.js';
+} from './core/provider-registry.js?v=20261204-call-audio';
 
 document.addEventListener('DOMContentLoaded', () => {
   installWorkspaceDisposalLifecycle();

@@ -27,7 +27,7 @@ const TRANSCRIBE_PROVIDER_REGISTRY = {
     id: 'openai',
     label: 'OpenAI',
     shortLabel: 'OpenAI',
-    modulePath: './recording.js',
+    modulePath: './recording.js?v=20261204-call-audio',
     activeApiKeyStorageKey: 'openai_api_key',
   },
   soniox: {
@@ -36,7 +36,7 @@ const TRANSCRIBE_PROVIDER_REGISTRY = {
     shortLabel: 'Soniox',
     // Both async-plain and async-diarized live in the merged module; it
     // detects the speaker-labels setting at initRecording() time.
-    modulePath: './soniox.js',
+    modulePath: './soniox.js?v=20261204-call-audio',
     activeApiKeyStorageKey: 'soniox_api_key',
   },
   soniox_rt: {
@@ -48,7 +48,7 @@ const TRANSCRIBE_PROVIDER_REGISTRY = {
     shortLabel: 'Soniox RT',
     // Same merged module — the realtime branch is selected when the
     // transcribe_provider session key is 'soniox_rt'.
-    modulePath: './soniox.js',
+    modulePath: './soniox.js?v=20261204-call-audio',
     // Reuse the same API key as plain Soniox so the user only enters it once.
     activeApiKeyStorageKey: 'soniox_api_key',
   },
@@ -56,7 +56,7 @@ const TRANSCRIBE_PROVIDER_REGISTRY = {
     id: 'voxtral',
     label: 'Mistral (Voxtral Mini Transcribe)',
     shortLabel: 'Mistral',
-    modulePath: './VoxtralminiSTT.js',
+    modulePath: './VoxtralminiSTT.js?v=20261204-call-audio',
     activeApiKeyStorageKey: 'mistral_api_key',
   },
 };

@@ -1,4 +1,4 @@
-import { validatePortableSettings } from './js/core/portable-settings.js?v=20261125-complete';
+import { validatePortableSettings } from './js/core/portable-settings.js?v=20261204-call-audio';
 import { validateMasterRules } from './js/core/master-rules.js';
 import { PromptManager } from './js/promptManager.js';
 const keyNames=['soniox_api_key','openai_api_key','mistral_api_key','requesty_api_key','bedrock_backend_url','bedrock_backend_secret'];

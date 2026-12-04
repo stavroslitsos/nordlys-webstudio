@@ -1,4 +1,4 @@
-import { bindRecordingAction, disposeVAD, startVerifiedVAD } from './core/recording-lifecycle.js';
+import { bindRecordingAction, disposeVAD, startVerifiedVAD } from './core/recording-lifecycle.js?v=20261204-call-audio';
 import {
   createRecordingUiBindingScope,
   createRecordingUiHelpers,

@@ -1,4 +1,5 @@
-import { bindRecordingAction, startVerifiedVAD, verifyAudioCapture } from './core/recording-lifecycle.js';
+import { captureAudioInput } from './core/audio-input.js?v=20261204-call-audio';
+import { bindRecordingAction, startVerifiedVAD, verifyAudioCapture } from './core/recording-lifecycle.js?v=20261204-call-audio';
 // soniox.js
 //
 // Unified Soniox speech-to-text recording module — replaces the three
@@ -1511,16 +1512,7 @@ function rtWaitForServerFinalizedOrTimeout(timeoutMs) {
 async function rtStartAudioCapture(operation) {
   // Note: getUserMedia({ sampleRate }) is a hint — many browsers ignore it.
   // The actual resampling happens via AudioContext at SONIOX_RT_SAMPLE_RATE.
-  mediaStream = await operation.wait(navigator.mediaDevices.getUserMedia({
-    audio: {
-      channelCount: 1,
-      sampleRate: SONIOX_RT_SAMPLE_RATE,
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true,
-    },
-    video: false,
-  }), late => late.getTracks().forEach(track => track.stop()));
+  mediaStream = await captureAudioInput(operation, { sampleRate: SONIOX_RT_SAMPLE_RATE });
 
   const Ctx = window.AudioContext || window.webkitAudioContext;
   audioContext = new Ctx({ sampleRate: SONIOX_RT_SAMPLE_RATE });

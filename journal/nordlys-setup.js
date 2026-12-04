@@ -1,8 +1,8 @@
-import { updateSetupTemplates } from './js/core/template-setup-transfer.js?v=20261202-drive';
-import { readPortableSettings, applyPortableSettings } from './js/core/portable-settings.js?v=20261125-complete';
+import { updateSetupTemplates } from './js/core/template-setup-transfer.js?v=20261204-call-audio';
+import { readPortableSettings, applyPortableSettings } from './js/core/portable-settings.js?v=20261204-call-audio';
 import { readMasterRules, saveMasterRules } from './js/core/master-rules.js?v=20261016-helfo-kilder';
 import { CloudBackupSession } from './js/features/cloud-backup-session.js';
-import { setupBundle, validateSetupBundle } from './nordlys-bundle.js?v=20261125-complete';
+import { setupBundle, validateSetupBundle } from './nordlys-bundle.js?v=20261204-call-audio';
 import { addPasswordManagerFields, offerPasswordSave } from './js/features/backup-password-manager.js?v=20261202-one-password';
 import { PromptCloudBackup } from './js/features/prompt-cloud-backup.js';
 import { encryptKeys, decryptKeys } from './nordlys-crypto.js';

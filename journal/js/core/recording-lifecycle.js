@@ -1,3 +1,4 @@
+import { captureAudioInput, audioInputs } from './audio-input.js?v=20261204-call-audio';
 // One authority per Workspace. Button clicks request transitions; only the
 // provider handler can confirm them. Nothing is shared with another frame.
 const buttons = { start: 'startButton', pauseResume: 'pauseResumeButton', stop: 'stopButton', abort: 'abortButton' };
@@ -14,6 +15,7 @@ export function resetRecordingLifecycle() {
   lastRequest = null;
   handlers.clear();
   operation?.controller.abort(new Error('Workspace disposed.'));
+  audioInputs.release();
   publish('idle', 'reset');
 }
 
@@ -147,10 +149,7 @@ export async function startVerifiedVAD(factory, options, operation) {
   try {
     // Own the stream before model loading. The pinned VAD library otherwise
     // leaves its microphone open if its async model initialization fails.
-    stream = await operation.wait(navigator.mediaDevices.getUserMedia({ audio: {
-      ...options.additionalAudioConstraints, channelCount: 1,
-      echoCancellation: true, autoGainControl: true, noiseSuppression: true,
-    } }), late => late.getTracks().forEach(track => track.stop()));
+    stream = await captureAudioInput(operation, options.additionalAudioConstraints);
     guarded.stream = stream;
     mic = await operation.wait(factory(guarded), late => { valid = false; return disposeVAD(late); });
     const destroy = mic.destroy.bind(mic);
