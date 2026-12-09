@@ -55,13 +55,13 @@
 .workspace-preset-frame .bottom-section-header{margin-bottom:6px!important}
 .workspace-preset-frame .custom-prompt-area{padding-top:0!important}
 @media(min-width:1200px){
- .nj-workspace-stage>.workspace-preset-bar{position:absolute;z-index:2;top:0;left:0;width:39%;min-height:100px;margin:0!important;padding:8px!important;gap:5px;flex-wrap:wrap;border-radius:0;border-top:0}
+ .nj-workspace-stage>.workspace-preset-bar{position:relative;width:100%;min-height:48px;margin:0!important;padding:8px!important;gap:5px;flex-wrap:wrap;border-radius:0;border-top:0}
  .nj-workspace-stage .workspace-preset-label{margin-left:0;font-size:12px}
  .nj-workspace-stage .workspace-preset-io{padding:5px 9px;min-height:30px;font-size:12px}
  .nj-workspace-stage .workspace-preset-chip{min-height:35px;font-size:13px}
  .nj-workspace-stage .workspace-preset-add{width:32px;height:32px;font-size:20px}
  .nj-workspace-stage .workspace-preset-list{max-width:100%;padding:0}
- .nj-settings-dock{margin-left:39%;min-height:100px}
+ .nj-settings-dock{margin-left:0;min-height:0}
 }
 @media(max-width:1199px){
  .nj-workspace-stage>.workspace-preset-bar{margin-bottom:0!important;min-height:50px;padding:6px 10px}
@@ -95,7 +95,11 @@
 .nj-settings-toggle summary{cursor:pointer;width:fit-content;padding:4px 0;font-weight:600}
 .nj-settings-toggle summary:focus-visible{outline:2px solid #087d71;outline-offset:3px}
 .nj-workspace-stage:not(.nj-settings-expanded)>.workspace-preset-bar{display:none!important}
-html.workspace-preset-frame:not(.nj-settings-expanded) .nj-settings-dock{display:none!important}
+.nj-settings-dock{margin-top:16px;border:1px solid var(--nj-line);border-radius:10px;min-width:0}
+.nj-settings-dock .nj-recording-controls{flex-wrap:wrap}
+.nj-workspace-stage>.workspace-preset-bar{flex-wrap:wrap}
+.nj-workspace-stage .workspace-preset-io-stack{flex-direction:row}
+.nj-workspace-stage .workspace-preset-list{min-width:0;max-width:100%}
 .nj-note-heading{gap:5px 8px!important}
 .nj-note-heading h3{margin-right:4px!important;flex:0 0 auto}
 .nj-note-utility{flex:1 1 auto!important;min-width:0;gap:6px!important}

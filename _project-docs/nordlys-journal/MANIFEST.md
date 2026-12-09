@@ -123,3 +123,9 @@ Grunnstandard for Helfo og journalføring er nå innebygd i journal/js/core/jour
 
 ## 16. oktober 2026 — Aktiv bruk av alle tilgjengelige kilder
 Grunnstandardens første seksjon krever nå aktiv sammenstilling av hele transkripsjonen og alle henvisninger, epikriser, bildesvar, tidligere notater og øvrige opplysninger som faktisk inngår i forespørselen. Relevante detaljer skal brukes selv om de er spredt. Kilde, tidspunkt og motstrid bevares. Indikasjon/begrunnelse skal beskrives med tilgjengelig grunnlag, eller konkret mangel markeres før signering. Ingen ny automatisk dokumentinnhenting er innført.
+
+
+## 9. desember 2026 — kompakt arbeidsrom og sentral publisering
+Opptaks- og modellinnstillingene ligger under «Må avklares før signering», også når avklaringsfeltet er skjult. Kontrollene beholder sine ID-er og arbeidsrom. Import og Eksport står ved siden av hverandre sammen med Workspace set øverst.
+
+Fast arbeidsregel: Endringer i Nordlys skal kontrolleres og publiseres sentralt til main/den aktive nettsiden, med cacheversjon oppdatert ved behov, slik at alle maskiner får samme programversjon. Endringer i private brukerinnstillinger skal også tas med i samlet kryptert Google Drive-oppsett når slike innstillinger endres. Pasientinnhold og nøkler skal aldri i Git. En ren layoutendring krever ikke overskriving av privat Drive-backup.

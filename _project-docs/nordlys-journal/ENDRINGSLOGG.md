@@ -92,3 +92,7 @@ Lagt inn aktiv, kildebelagt grunnstandard fra gjennomgått Helfo-materiale og jo
 
 ## 16. oktober 2026 — Aktiv bruk av alle tilgjengelige kilder
 Presisert Regler etter brukerens ønske: bruk alle tilgjengelige muntlige/skriftlige kilder og alle relevante detaljer aktivt for å belyse dokumentasjonspunktene. Kontroller hele grunnlaget før noe merkes manglende. Unngå at krav om korthet fjerner relevant indikasjon eller begrunnelse. Motstrid og mangler synliggjøres; ingen oppdiktet klinisk vurdering. Cacheversjoner oppdatert.
+
+
+## 9. desember 2026 — kompakt arbeidsrom
+Flyttet eksisterende opptaks- og modellkontroller under avklaringsfeltet. Import/Eksport står horisontalt, og arbeidsromsvelgeren bruker hele bredden. Oppdatert cacheversjoner for layout og arbeidsromrammer. Sentral publisering etter kontroll er dokumentert som fast arbeidsregel.

@@ -24,11 +24,12 @@ function compactWorkspaceSettings(){
  if(!document.documentElement.classList.contains('workspace-preset-frame'))return;
  const recording=document.querySelector('.recording-area');
  const controls=document.querySelector('.nj-recording-controls');
- if(!recording||!controls||document.querySelector('.nj-settings-dock'))return;
+ const review=document.getElementById('noteReviewPanel');
+ if(!recording||!controls||!review||document.querySelector('.nj-settings-dock'))return;
  const dock=document.createElement('section');
  dock.className='nj-settings-dock';
  dock.setAttribute('aria-label','Opptaks- og notatinnstillinger');
- recording.before(dock);
+ review.after(dock);
  dock.append(controls);
  const note=document.createElement('div');
  note.className='nj-note-settings';

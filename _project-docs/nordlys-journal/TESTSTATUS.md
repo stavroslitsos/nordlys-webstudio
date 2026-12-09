@@ -88,3 +88,7 @@ Sluttkontroll 16. oktober: Pages-utrulling 7163ed1 fullført med success. Sky-Ch
 
 ## 16. oktober 2026 — Aktiv bruk av alle tilgjengelige kilder
 Ren tekstutvidelse i den delte grunnstandarden; samme tekst vises i Regler og sendes i primær notatflyt. Alle 27 eksisterende regresjonstester bestått; diff kontrollert. Ingen reell modellforespørsel eller klinisk validering.
+
+
+## 9. desember 2026 — kompakt arbeidsrom
+JavaScript-syntaks og git diff kontrollert. Lokal nettleserkontroll bekrefter at innstillingspanelet følger direkte etter noteReviewPanel og er tilgjengelig også når avklaringsfeltet er skjult. Import/Eksport har samme vertikale posisjon og horisontal flexretning. Panelet kontrollert visuelt under notatet. Ingen pasientdata, mikrofontilgang eller modellkall brukt.
