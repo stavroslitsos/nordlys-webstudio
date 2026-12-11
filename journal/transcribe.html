@@ -2208,7 +2208,7 @@
 
 </style>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<link rel="stylesheet" href="./nordlys-workspace.css?v=20261209-layout">
+<link rel="stylesheet" href="./nordlys-workspace.css?v=20261211-format">
 </head>
 <body>
   <header class="nordlys-header"><a href="./index.html" class="nordlys-brand">N<span>Nordlys Journal</span></a><span>Arbeidsrom <small>· utviklingsversjon 0.1</small></span><a href="./veiledning.html" target="_blank" rel="noopener">Veiledning</a></header>
@@ -3236,12 +3236,12 @@
 
 
   <!-- Ensure main boot script runs after provider wiring -->
-  <script type="module" src="./js/main.js?v=20261204-call-audio"></script>
+  <script type="module" src="./js/main.js?v=20261211-format"></script>
 
   <!-- Secondary Note Generator (independent generation session beside the
        Recording Transcript). Loads after main.js so window.__app helpers
        (usage/cost formatting, supplementary date handling) are available. -->
-  <script type="module" src="./js/features/secondary-note.js"></script>
+  <script type="module" src="./js/features/secondary-note.js?v=20261211-format"></script>
 
   <!-- Floating Mini Panel (multi-tab controller).
        Must load after main.js so window.__app exists by the time
@@ -3305,7 +3305,7 @@
 
   <script type="module" src="./js/features/editor-tools.js?v=20261113-no-redactor"></script>
   <!-- Prompt slot control extracted from inline transcribe.html logic -->
-  <script type="module" src="./js/features/prompt-slots-ui.js?v=20261202-one-password"></script>
+  <script type="module" src="./js/features/prompt-slots-ui.js?v=20261211-format"></script>
 
   <!-- Shared history of successfully generated primary notes across workspaces -->
   <script type="module" src="./js/features/note-history.js?v=20261020-review"></script>
@@ -3315,12 +3315,13 @@
 
 
   <!-- Concurrent preset workspaces, preset backup, and preset toolbar. -->
-  <script type="module" src="./js/features/workspace-presets.js?v=20261209-layout"></script>
+  <script type="module" src="./js/features/workspace-presets.js?v=20261211-format"></script>
 
 
 
-<script type="module" src="./nordlys-workspace.js?v=20261209-layout"></script>
+<script type="module" src="./nordlys-workspace.js?v=20261211-format"></script>
 <script type="module" src="./js/features/clinical-templates-ui.js?v=20261202-drive"></script>
 <script type="module" src="./js/features/supplementary-files-ui.js?v=20261113-no-redactor"></script>
+<script type="module" src="./js/features/prompt-formatting.js?v=20261211-format"></script>
 </body>
 </html>

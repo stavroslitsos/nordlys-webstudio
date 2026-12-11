@@ -92,3 +92,7 @@ Ren tekstutvidelse i den delte grunnstandarden; samme tekst vises i Regler og se
 
 ## 9. desember 2026 — kompakt arbeidsrom
 JavaScript-syntaks og git diff kontrollert. Lokal nettleserkontroll bekrefter at innstillingspanelet følger direkte etter noteReviewPanel og er tilgjengelig også når avklaringsfeltet er skjult. Import/Eksport har samme vertikale posisjon og horisontal flexretning. Panelet kontrollert visuelt under notatet. Ingen pasientdata, mikrofontilgang eller modellkall brukt.
+
+
+## 11. desember 2026 — visuell promptformatering
+Fire syntetiske tester bestått: promptbackup til tom lagring, samlet oppsett-rundtur, eldre/ugyldige formateringsdata og flytting/endring av prompt. Lokal nettleser: fet, understreking, fjerning av fet, promptbytte, omlasting, linjeskift, redigering med Bruk prompt av/på og Clear kontrollert. Visuell plassering ved avkryssingen kontrollert. Ingen ekte pasientdata, modellkall eller tilgang til brukerens Google Drive brukt.

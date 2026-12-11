@@ -129,3 +129,7 @@ Grunnstandardens første seksjon krever nå aktiv sammenstilling av hele transkr
 Opptaks- og modellinnstillingene ligger under «Må avklares før signering», også når avklaringsfeltet er skjult. Kontrollene beholder sine ID-er og arbeidsrom. Import og Eksport står ved siden av hverandre sammen med Workspace set øverst.
 
 Fast arbeidsregel: Endringer i Nordlys skal kontrolleres og publiseres sentralt til main/den aktive nettsiden, med cacheversjon oppdatert ved behov, slik at alle maskiner får samme programversjon. Endringer i private brukerinnstillinger skal også tas med i samlet kryptert Google Drive-oppsett når slike innstillinger endres. Pasientinnhold og nøkler skal aldri i Git. En ren layoutendring krever ikke overskriving av privat Drive-backup.
+
+
+## 11. desember 2026 — visuell promptformatering
+Små B- og _-knapper ved Bruk prompt formaterer markert tekst visuelt. Promptens modelltekst er fortsatt ren tekst. Formatering lagres separat per prompt og følger prompt-eksport, Workspace set og samlet kryptert Google Drive-oppsett. Overføring mellom maskiner skjer gjennom eksisterende lagre/hent oppsett, ikke automatisk sanntidssynkronisering.

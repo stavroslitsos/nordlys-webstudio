@@ -1,5 +1,5 @@
 import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
-import { PromptManager } from "../promptManager.js";
+import { PromptManager } from "../promptManager.js?v=20261211-format";
 import { PromptCloudBackup } from "./prompt-cloud-backup.js";
 import { CloudBackupSession } from "./cloud-backup-session.js";
 

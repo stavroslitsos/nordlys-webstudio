@@ -250,6 +250,24 @@ export const PromptManager = (() => {
     return `customPrompt_${ns}_${slot}`;
   }
 
+  // Formatting is separate from the plain prompt sent to the model.
+  function validateFormatting(value, text) {
+    if (!value || value.text !== text || !Array.isArray(value.ranges)) return { text, ranges: [] };
+    return { text, ranges: value.ranges.slice(0, 10000).filter(r =>
+      r && Number.isInteger(r.start) && Number.isInteger(r.end) && r.start >= 0 &&
+      r.end > r.start && r.end <= text.length && (r.bold === true || r.underline === true)
+    ).map(r => ({ start:r.start, end:r.end, bold:r.bold === true, underline:r.underline === true })) };
+  }
+  function getPromptFormatting(slot, profileId) {
+    const text = getSlotPromptValue(slot, profileId);
+    try { return validateFormatting(JSON.parse(readLocalStorage(getPromptStorageKey(slot, profileId) + "::format", "null")), text); }
+    catch { return { text, ranges: [] }; }
+  }
+  function setPromptFormatting(slot, value, profileId) {
+    const format = validateFormatting(value, getSlotPromptValue(slot, profileId));
+    writeLocalStorage(getPromptStorageKey(slot, profileId) + "::format", JSON.stringify(format));
+  }
+
   function getSelectedPromptSlot(profileId) {
     const raw = readLocalStorage(getSelectedSlotStorageKey(profileId), "");
     const normalized = normalizeSlotNumber(raw);
@@ -316,6 +334,7 @@ export const PromptManager = (() => {
       slots[String(i)] = readLocalStorage(key, "");
     }
 
+    const formatting = Object.fromEntries(Object.keys(slots).map(slot => [slot, getPromptFormatting(slot)]));
     const slotNames = loadSlotNames(profileId);
     const hasAnySlotNames = slotNames && Object.keys(slotNames).length > 0;
 
@@ -325,6 +344,7 @@ export const PromptManager = (() => {
       exportedAt: new Date().toISOString(),
       profileId,
       slots,
+      formatting,
       ...(hasAnySlotNames ? { slotNames } : {})
     };
   }
@@ -394,6 +414,7 @@ export const PromptManager = (() => {
       exportedAt: String(parsed.exportedAt || ""),
       profileId: normalizeProfileId(parsed.profileId),
       slots,
+      formatting: Object.fromEntries(Object.keys(slots).map(slot => [slot, validateFormatting(parsed.formatting?.[slot], slots[slot])])),
       slotNames,
     };
   }
@@ -414,6 +435,7 @@ export const PromptManager = (() => {
     for (let i = 1; i <= PROMPT_SLOT_COUNT; i++) {
       const key = String(i);
       writeLocalStorage(getPromptStorageKey(key), bundle.slots[key]);
+      setPromptFormatting(key, bundle.formatting[key]);
     }
 
     if (Object.keys(bundle.slotNames).length > 0) {
@@ -470,6 +492,7 @@ export const PromptManager = (() => {
   }
 
   function setSlotPromptValue(slot, value, profileId) {
+    if (getSlotPromptValue(slot, profileId) !== String(value ?? "")) removeLocalStorage(getPromptStorageKey(slot, profileId) + "::format");
     writeLocalStorage(getPromptStorageKey(String(slot), profileId), String(value ?? ""));
     emitPromptManagerEvent("prompt-slot-value-changed", {
       profileId: getEffectiveProfileId(profileId || getPromptProfileId()),
@@ -488,6 +511,7 @@ export const PromptManager = (() => {
     }
     if (from === to) return to;
 
+    const formats = Object.fromEntries(Array.from({length:PROMPT_SLOT_COUNT}, (_,i) => [i+1, getPromptFormatting(i+1)]));
     const movedPrompt = getSlotPromptValue(from);
     const slotNames = loadSlotNames(profileId);
     const movedName = Object.prototype.hasOwnProperty.call(slotNames, String(from))
@@ -497,6 +521,7 @@ export const PromptManager = (() => {
     if (from < to) {
       for (let i = from; i < to; i++) {
         setSlotPromptValue(i, getSlotPromptValue(i + 1));
+        setPromptFormatting(i, formats[i + 1]);
         const nextKey = String(i + 1);
         const currKey = String(i);
         if (Object.prototype.hasOwnProperty.call(slotNames, nextKey)) {
@@ -508,6 +533,7 @@ export const PromptManager = (() => {
     } else {
       for (let i = from; i > to; i--) {
         setSlotPromptValue(i, getSlotPromptValue(i - 1));
+        setPromptFormatting(i, formats[i - 1]);
         const prevKey = String(i - 1);
         const currKey = String(i);
         if (Object.prototype.hasOwnProperty.call(slotNames, prevKey)) {
@@ -519,6 +545,7 @@ export const PromptManager = (() => {
     }
 
     setSlotPromptValue(to, movedPrompt);
+    setPromptFormatting(to, formats[from]);
     if (movedName && String(movedName).trim()) {
       slotNames[String(to)] = String(movedName);
     } else {
@@ -554,6 +581,9 @@ export const PromptManager = (() => {
 
   return {
     PROMPT_SLOT_COUNT,
+    validateFormatting,
+    getPromptFormatting,
+    setPromptFormatting,
     getPrompt,
     loadPrompt,
     savePrompt,

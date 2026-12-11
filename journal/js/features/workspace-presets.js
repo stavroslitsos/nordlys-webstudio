@@ -1,7 +1,7 @@
 import { readPortableSettings, applyPortableSettings, validatePortableSettings } from '../core/portable-settings.js?v=20261204-call-audio';
 import { syncNoteReview, splitNoteReview } from '../core/note-review.js?v=20261020-review';
 import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
-import { PromptManager } from "../promptManager.js";
+import { PromptManager } from "../promptManager.js?v=20261211-format";
 import { PromptCloudBackup } from "./prompt-cloud-backup.js";
 import { CloudBackupSession } from "./cloud-backup-session.js";
 import { registerWorkspaceDisposer } from "../core/workspace-disposal.js";
@@ -822,7 +822,7 @@ function initTopLevelManager() {
     frame.allow = "microphone; display-capture; clipboard-read; clipboard-write";
     const url = new URL(window.location.href);
     url.searchParams.set("workspacePresetFrame", definition.id);
-    url.searchParams.set("workspaceVersion", "20261209-layout");
+    url.searchParams.set("workspaceVersion", "20261211-format");
     url.hash = "";
     frame.src = url.toString();
     frameHost.appendChild(frame);
@@ -1461,6 +1461,7 @@ function initTopLevelManager() {
     slots.forEach((slot) => {
       prompts[slot] = {
         text: String(PromptManager.getPrompt(slot) || ""),
+        formatting: PromptManager.getPromptFormatting(slot),
         label: String(PromptManager.getSlotDisplayName(slot, promptProfileId) || ""),
       };
     });
@@ -1516,7 +1517,7 @@ function initTopLevelManager() {
     const prompts = {};
     Object.entries(bundle.prompts || {}).forEach(([slot, item]) => {
       const n = Number(slot); if (!Number.isInteger(n) || n < 1 || n > 20) return;
-      prompts[String(n)] = { text: String(item?.text || "").slice(0, 100000), label: String(item?.label || "").slice(0, 120) };
+      prompts[String(n)] = { text: String(item?.text || "").slice(0, 100000), label: String(item?.label || "").slice(0, 120), formatting: PromptManager.validateFormatting(item?.formatting, String(item?.text || "").slice(0, 100000)) };
     });
     return { presets, prompts, promptProfileId: String(bundle.promptProfileId || ""), ...(bundle.library ? {library:validatePortableSettings(bundle.library)} : {}) };
   }
@@ -1529,6 +1530,7 @@ function initTopLevelManager() {
     }
     Object.entries(prompts || {}).forEach(([slot, item]) => {
       PromptManager.savePrompt(slot, item.text);
+      PromptManager.setPromptFormatting(slot, item.formatting);
       PromptManager.setSlotDisplayName(slot, item.label, PromptManager.getPromptProfileId());
     });
     window.dispatchEvent(new CustomEvent("prompt-slots-imported", { detail: { source: "workspace-presets" } }));

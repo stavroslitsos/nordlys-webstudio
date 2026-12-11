@@ -1,4 +1,4 @@
-import { validateSetupBundle } from '../../nordlys-bundle.js?v=20261204-call-audio';
+import { validateSetupBundle } from '../../nordlys-bundle.js?v=20261211-format';
 import { validateTemplates, mergeTemplates } from './clinical-templates.js?v=20261030b';
 // Read the existing cloud setup before changing its template library.
 export function updateSetupTemplates(existingSetup, templates) {

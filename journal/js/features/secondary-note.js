@@ -47,7 +47,7 @@ import {
   normalizeRequestyNanoReasoning,
   normalizeSharedRequestyReasoning
 } from "../core/provider-registry.js";
-import { PromptManager } from "../promptManager.js";
+import { PromptManager } from "../promptManager.js?v=20261211-format";
 import { registerWorkspaceDisposer } from "../core/workspace-disposal.js";
 
 // -----------------------------------------------------------------------------

@@ -96,3 +96,7 @@ Presisert Regler etter brukerens ønske: bruk alle tilgjengelige muntlige/skrift
 
 ## 9. desember 2026 — kompakt arbeidsrom
 Flyttet eksisterende opptaks- og modellkontroller under avklaringsfeltet. Import/Eksport står horisontalt, og arbeidsromsvelgeren bruker hele bredden. Oppdatert cacheversjoner for layout og arbeidsromrammer. Sentral publisering etter kontroll er dokumentert som fast arbeidsregel.
+
+
+## 11. desember 2026 — visuell promptformatering
+Lagt til kompakt fet/understrek-toolbar og tilgjengelig teksteditor. Beholdt opprinnelig tekstfelt som integrasjon mot generering, inkludering/utelating og ordtelling. Formateringsområder valideres og følger eksport/import, omrekkefølge og samlet oppsett; eldre sikkerhetskopier støttes. HTML fra innliming/import kjøres ikke.
