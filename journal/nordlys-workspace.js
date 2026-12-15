@@ -70,7 +70,7 @@ function showKeyRestore(){
  const top=document.querySelector('.top-bar');if(!top)return;
  const notice=document.createElement('div');notice.id='nj-key-restore';notice.className='nj-key-restore';notice.setAttribute('role','status');
  const message=document.createElement('span');message.textContent='API-nøkler mangler i denne faneøkten. Hent dem fra Google Drive før opptak eller notatgenerering.';
- const link=document.createElement('a');link.href='./index.html?restore=drive';link.textContent='Importer nøkler fra Google Drive';
+ const link=document.createElement('a');link.href='./index.html?restore=drive';link.textContent='Importer alt fra Google Drive';
  notice.append(message,link);top.after(notice);
 }
 showKeyRestore();window.addEventListener('load',showKeyRestore);window.addEventListener('nordlys-session-restored',showKeyRestore);

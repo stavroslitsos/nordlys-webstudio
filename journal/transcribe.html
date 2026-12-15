@@ -2950,6 +2950,10 @@
               <div id="promptBackupChoiceStep">
                 <div id="promptBackupChoiceNotice" class="prompt-backup-modal__notice"></div>
 
+                <button id="promptBackupGoogleDriveChoice" type="button" class="prompt-backup-modal__option">
+                  Export all to Drive
+                </button>
+                <p id="promptBackupGoogleDriveHelp" class="prompt-backup-modal__help"></p>
                 <button id="promptBackupJsonChoice" type="button" class="prompt-backup-modal__option">
                   Export as JSON file
                 </button>
@@ -2960,11 +2964,7 @@
                 </button>
                 <p id="promptBackupOneDriveHelp" class="prompt-backup-modal__help"></p>
 
-                <button id="promptBackupGoogleDriveChoice" type="button" class="prompt-backup-modal__option">
-                  Export to Google Drive
-                </button>
-                <p id="promptBackupGoogleDriveHelp" class="prompt-backup-modal__help"></p>
-                <p class="prompt-backup-modal__help"><a href="./index.html" target="_top">Samlet import/eksport av nøkler og prompter på startskjermen</a></p><p class="prompt-backup-modal__help"><a href="./google-drive.html" target="_blank" rel="noopener">Google Drive-oppsett</a> · Første gang: importer malene via JSON og eksporter dem deretter til Google Drive. Originalsidens private sikkerhetskopi er ikke tilgjengelig her.</p>
+
               </div>
 
               <form id="promptBackupCloudStep" name="nordlys-prompt-backup" method="dialog" autocomplete="on" style="display:none">
@@ -3305,7 +3305,7 @@
 
   <script type="module" src="./js/features/editor-tools.js?v=20261113-no-redactor"></script>
   <!-- Prompt slot control extracted from inline transcribe.html logic -->
-  <script type="module" src="./js/features/prompt-slots-ui.js?v=20261211-format"></script>
+  <script type="module" src="./js/features/prompt-slots-ui.js?v=20261215-drive"></script>
 
   <!-- Shared history of successfully generated primary notes across workspaces -->
   <script type="module" src="./js/features/note-history.js?v=20261020-review"></script>
@@ -3315,12 +3315,12 @@
 
 
   <!-- Concurrent preset workspaces, preset backup, and preset toolbar. -->
-  <script type="module" src="./js/features/workspace-presets.js?v=20261211-format"></script>
+  <script type="module" src="./js/features/workspace-presets.js?v=20261215-drive"></script>
 
 
 
-<script type="module" src="./nordlys-workspace.js?v=20261211-format"></script>
-<script type="module" src="./js/features/clinical-templates-ui.js?v=20261202-drive"></script>
+<script type="module" src="./nordlys-workspace.js?v=20261215-drive"></script>
+<script type="module" src="./js/features/clinical-templates-ui.js?v=20261215-drive"></script>
 <script type="module" src="./js/features/supplementary-files-ui.js?v=20261113-no-redactor"></script>
 <script type="module" src="./js/features/prompt-formatting.js?v=20261211-format"></script>
 </body>

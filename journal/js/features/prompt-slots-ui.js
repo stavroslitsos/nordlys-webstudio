@@ -52,8 +52,8 @@ const PROMPT_BACKUP_TEXT = {
     close: "Close",
     exportTitle: "Export prompts",
     importTitle: "Import prompts",
-    exportNotice: "Before exporting, make sure every prompt you want to back up is filled in. All 20 saved prompt slots and their labels are included; empty slots are saved as empty. Cloud export also saves General terms as a separate encrypted backup when that field contains text. Specific terms are never included.",
-    importNotice: "Import replaces all 20 prompt slots and their labels saved in this browser. A JSON or cloud backup must already have been created. Cloud import also restores an available General terms backup for this tab; Specific terms are never imported.",
+    exportNotice: "Google Drive saves the entire setup. A local JSON file contains prompts only.",
+    importNotice: "Import replaces the 20 prompt slots and their names.",
     exportJson: "Export as JSON file",
     importJson: "Import from JSON file",
     exportJsonHelp: "Uses the existing method and saves a readable JSON file on this device. Store the file securely.",
@@ -62,10 +62,10 @@ const PROMPT_BACKUP_TEXT = {
     importOneDrive: "Import from Microsoft OneDrive",
     exportOneDriveHelp: "Encrypts the saved prompt list in this browser and stores one prompt backup in your private Microsoft OneDrive app folder. If General terms contains text, it is encrypted and saved as a separate backup. An empty General terms field never overwrites an earlier General terms backup.",
     importOneDriveHelp: "Sign in with the same personal Microsoft account and enter the backup password. Prompts and any available General terms backup are downloaded from your private OneDrive app folder.",
-    exportGoogleDrive: "Export to Google Drive",
-    importGoogleDrive: "Import from Google Drive",
-    exportGoogleDriveHelp: "Encrypts the saved prompt list in this browser and stores one prompt backup in your private Google Drive app storage. If General terms contains text, it is encrypted and saved as a separate backup. An empty General terms field never overwrites an earlier General terms backup.",
-    importGoogleDriveHelp: "Sign in with the same Google account and enter the backup password. Prompts and any available General terms backup are downloaded from private Google Drive app storage.",
+    exportGoogleDrive: "Export all to Drive",
+    importGoogleDrive: "Import all from Drive",
+    exportGoogleDriveHelp: "One encrypted backup for API keys, prompts, templates, phrases, rules and workspaces.",
+    importGoogleDriveHelp: "Restore the full setup and merge templates and phrases.",
     exportCloudNotice: "Create a Cloud Backup Password for this provider. It is used for keys, prompt lists and Workspace Sets, kept only in this tab session and never uploaded. If you forget it, the backup cannot be restored.",
     importCloudNotice: "Enter the Cloud Backup Password for this provider. It is kept only in this tab session and never uploaded.",
     unlockedCloudNotice: "Your unlocked Cloud Backup Password for {provider} will be used.",
@@ -112,8 +112,8 @@ const PROMPT_BACKUP_TEXT = {
     close: "Lukk",
     exportTitle: "Eksporter prompter",
     importTitle: "Importer prompter",
-    exportNotice: "Før eksport må alle promptene du ønsker å sikkerhetskopiere være ferdig utfylt. Alle de 20 lagrede promptplassene og navnene deres tas med; tomme plasser lagres som tomme. Ved skyeksport lagres også Generelle begreper som en separat kryptert kopi når feltet inneholder tekst. Spesifikke begreper tas aldri med.",
-    importNotice: "Import erstatter alle 20 promptplassene og navnene som er lagret i denne nettleseren. En JSON- eller skysikkerhetskopi må være opprettet på forhånd. Skyimport gjenoppretter også en tilgjengelig kopi av Generelle begreper for denne fanen; Spesifikke begreper importeres aldri.",
+    exportNotice: "Google Drive lagrer hele oppsettet. En lokal JSON-fil inneholder bare prompter.",
+    importNotice: "Import erstatter alle 20 promptplassene og navnene deres.",
     exportJson: "Eksporter som JSON-fil",
     importJson: "Importer fra JSON-fil",
     exportJsonHelp: "Bruker den eksisterende metoden og lagrer en lesbar JSON-fil på denne enheten. Oppbevar filen sikkert.",
@@ -122,10 +122,10 @@ const PROMPT_BACKUP_TEXT = {
     importOneDrive: "Importer fra Microsoft OneDrive",
     exportOneDriveHelp: "Krypterer promptlisten som er lagret i nettleseren og lagrer én promptkopi i den private appmappen i Microsoft OneDrive. Hvis Generelle begreper inneholder tekst, krypteres og lagres dette som en separat kopi. Et tomt felt overskriver aldri en eldre kopi av Generelle begreper.",
     importOneDriveHelp: "Logg inn med samme private Microsoft-konto og skriv inn passordet. Prompter og en eventuell kopi av Generelle begreper hentes fra den private appmappen i OneDrive.",
-    exportGoogleDrive: "Eksporter til Google Drive",
-    importGoogleDrive: "Importer fra Google Drive",
-    exportGoogleDriveHelp: "Krypterer promptlisten som er lagret i nettleseren og lagrer én promptkopi i det private appområdet i Google Drive. Hvis Generelle begreper inneholder tekst, krypteres og lagres dette som en separat kopi. Et tomt felt overskriver aldri en eldre kopi av Generelle begreper.",
-    importGoogleDriveHelp: "Logg inn med samme Google-konto og skriv inn passordet. Prompter og en eventuell kopi av Generelle begreper hentes fra det private appområdet i Google Drive.",
+    exportGoogleDrive: "Eksporter alt til Drive",
+    importGoogleDrive: "Importer alt fra Drive",
+    exportGoogleDriveHelp: "Én kryptert kopi med API-nøkler, prompter, maler, fraser, regler og arbeidsrom.",
+    importGoogleDriveHelp: "Hent hele oppsettet og slå sammen maler og fraser med dem du allerede har.",
     exportCloudNotice: "Opprett et Cloud Backup-passord for denne leverandøren. Det brukes for nøkler, promptlister og Workspace Sets, beholdes bare i denne faneøkten og lastes aldri opp. Hvis du glemmer det, kan sikkerhetskopien ikke gjenopprettes.",
     importCloudNotice: "Skriv inn Cloud Backup-passordet for denne leverandøren. Det beholdes bare i denne faneøkten og lastes aldri opp.",
     unlockedCloudNotice: "Det opplåste Cloud Backup-passordet for {provider} vil bli brukt.",
@@ -607,8 +607,8 @@ function updatePromptBackupChoiceText() {
   }
   if (promptBackupModal.googleDriveChoice) {
     promptBackupModal.googleDriveChoice.textContent = isExport
-      ? text.exportGoogleDrive + " (eldre separat kopi)"
-      : text.importGoogleDrive + " (eldre separat kopi)";
+      ? text.exportGoogleDrive
+      : text.importGoogleDrive;
   }
   if (promptBackupModal.googleDriveHelp) {
     promptBackupModal.googleDriveHelp.textContent = isExport
@@ -627,7 +627,7 @@ function showPromptBackupChoiceStep() {
   if (promptBackupModal.choiceStep) promptBackupModal.choiceStep.style.display = "";
   if (promptBackupModal.cloudStep) promptBackupModal.cloudStep.style.display = "none";
   setPromptBackupStatus("", false, { modalOnly: true });
-  promptBackupModal.jsonChoice?.focus();
+  promptBackupModal.googleDriveChoice?.focus();
 }
 
 function getPromptBackupActionLabel() {
@@ -710,7 +710,7 @@ function openPromptBackupModal(mode) {
   showPromptBackupChoiceStep();
   promptBackupModal.backdrop.classList.add("active");
   promptBackupModal.backdrop.setAttribute("aria-hidden", "false");
-  promptBackupModal.jsonChoice?.focus();
+  promptBackupModal.googleDriveChoice?.focus();
 }
 
 function closePromptBackupModal({ force = false } = {}) {
@@ -774,6 +774,10 @@ function importPromptBundleWithConfirmation(bundle, options = {}) {
   const confirmMessage = buildPromptImportConfirmation(bundle, options);
   return PromptManager.importPromptsFromBundle(bundle, { confirmMessage });
 }
+
+window.addEventListener("storage", event => {
+  if (event.key === "nordlys_setup_imported") refreshPromptUiAfterImport();
+});
 
 function refreshPromptUiAfterImport() {
   reloadCurrentPromptSlot();
@@ -1101,7 +1105,9 @@ promptBackupModal.oneDriveChoice?.addEventListener("click", () => {
   showPromptBackupCloudStep("oneDrive");
 });
 promptBackupModal.googleDriveChoice?.addEventListener("click", () => {
-  showPromptBackupCloudStep("googleDrive");
+  const mode = promptBackupModalState.mode === "export" ? "export" : "import";
+  window.open("./index.html?drive=" + mode, "_blank");
+  closePromptBackupModal();
 });
 const promptPasswordManager = promptBackupModal.cloudStep ? addPasswordManagerFields(promptBackupModal.cloudStep) : null;
 promptBackupModal.cloudStep?.addEventListener("submit", event => { event.preventDefault(); });
