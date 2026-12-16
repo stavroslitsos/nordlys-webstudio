@@ -1,6 +1,6 @@
 import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
 import { PromptManager } from "../promptManager.js?v=20261211-format";
-import { PromptCloudBackup } from "./prompt-cloud-backup.js";
+import { PromptCloudBackup } from "./prompt-cloud-backup.js?v=20261216-login";
 import { CloudBackupSession } from "./cloud-backup-session.js";
 
 const promptSlotSelect = document.getElementById("promptSlot");

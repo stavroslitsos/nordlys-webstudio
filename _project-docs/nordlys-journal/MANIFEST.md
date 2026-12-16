@@ -133,3 +133,7 @@ Fast arbeidsregel: Endringer i Nordlys skal kontrolleres og publiseres sentralt 
 
 ## 11. desember 2026 — visuell promptformatering
 Små B- og _-knapper ved Bruk prompt formaterer markert tekst visuelt. Promptens modelltekst er fortsatt ren tekst. Formatering lagres separat per prompt og følger prompt-eksport, Workspace set og samlet kryptert Google Drive-oppsett. Overføring mellom maskiner skjer gjennom eksisterende lagre/hent oppsett, ikke automatisk sanntidssynkronisering.
+
+
+## 16. desember 2026 — Google Drive
+Google-tilgang til Drive gjenbrukes i samme fane og tilknyttede oppsettsvinduer. Gyldighet begrenses av Google, med ett minutts sikkerhetsmargin. Bytt Google-konto nullstiller tilgangen. Krypteringspassordet er separat.

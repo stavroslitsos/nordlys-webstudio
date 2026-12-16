@@ -1,10 +1,10 @@
-import { saveCompleteSetup } from './js/core/drive-setup.js?v=20261215-drive';
+import { saveCompleteSetup } from './js/core/drive-setup.js?v=20261216-login';
 import { readPortableSettings, applyPortableSettings } from './js/core/portable-settings.js?v=20261204-call-audio';
 import { readMasterRules, saveMasterRules } from './js/core/master-rules.js?v=20261016-helfo-kilder';
 import { CloudBackupSession } from './js/features/cloud-backup-session.js';
 import { setupBundle, validateSetupBundle } from './nordlys-bundle.js?v=20261211-format';
 import { addPasswordManagerFields, offerPasswordSave } from './js/features/backup-password-manager.js?v=20261202-one-password';
-import { PromptCloudBackup } from './js/features/prompt-cloud-backup.js';
+import { PromptCloudBackup } from './js/features/prompt-cloud-backup.js?v=20261216-login';
 import { encryptKeys, decryptKeys } from './nordlys-crypto.js';
 import { PromptManager } from './js/promptManager.js?v=20261211-format';
 const fields = {soniox_api_key:'soniox-key',openai_api_key:'openai-key',mistral_api_key:'mistral-key',requesty_api_key:'requesty-key',bedrock_backend_url:'bedrock-url',bedrock_backend_secret:'bedrock-secret'};
@@ -23,7 +23,7 @@ function persist(){
 }
 $('setup-form').addEventListener('submit',event=>{event.preventDefault();persist();location.href='./transcribe.html';});
 for (const button of document.querySelectorAll('[data-reveal]')) button.addEventListener('click',()=>{const input=$(button.dataset.reveal);input.type=input.type==='password'?'text':'password';button.textContent=input.type==='password'?'Vis':'Skjul';button.setAttribute('aria-label',`${button.textContent} ${button.dataset.reveal.startsWith('soniox')?'Soniox':'OpenAI'}-nøkkel`);});
-$('clear-keys').addEventListener('click',()=>{if(!confirm('Tømme nøklene i denne faneøkten? Sikkerhetskopier påvirkes ikke.'))return;for(const[key,id]of Object.entries(fields)){sessionStorage.removeItem(key);$(id).value='';}sessionStorage.removeItem('user_api_key');status('Nøklene er tømt.');});
+$('clear-keys').addEventListener('click',()=>{if(!confirm('Tømme nøklene i denne faneøkten? Sikkerhetskopier påvirkes ikke.'))return;for(const[key,id]of Object.entries(fields)){sessionStorage.removeItem(key);$(id).value='';}sessionStorage.removeItem('user_api_key');PromptCloudBackup.forgetDrive();CloudBackupSession.lock('googleDrive');status('Nøklene er tømt.');});
 function fill(data){const raw=data?.data||data;if(!raw||typeof raw!=='object'||!Object.keys(fields).some(key=>typeof raw[key]==='string'))throw new Error('Filen inneholder ingen gjenkjennelige API-nøkler.');for(const[key,id]of Object.entries(fields)){if(typeof raw[key]==='string')$(id).value=raw[key];}status('Nøkkelfeltene er fylt. Kontroller dem og åpne arbeidsrommet.');}
 const revisionKey='nordlys_drive_setup_iv_v1';
 let pending=null;
@@ -126,9 +126,14 @@ async function openDriveKeys(exporting) {
   $('backup-title').textContent=exporting?'Lagre hele oppsettet':'Hent hele oppsettet';
   $('backup-description').textContent=exporting?'Minst 12 tegn. Nøkler, prompter, regler, maler, fraser og arbeidsrom lagres i én kryptert kopi. Bruk samme passord som før. Hele den forrige kopien erstattes.':'Skriv inn passordet til det samlede oppsettet. Ved første overgang fra eldre kopier bruker du nøkkelkopiens passord. Import erstatter lokale prompter, nøkler og lagrede arbeidsrominnstillinger. Malbiblioteket slås sammen med lokale maler.';
   $('backup-submit').textContent=exporting?'Lagre i Google Drive':'Hent fra Google Drive';
-  status('');
+  status(PromptCloudBackup.hasDriveSession()?'Samme Google-innlogging brukes til import og eksport.':'');
  } catch(error){status(error.message);}
 }
+$('switch-drive-account').addEventListener('click',()=>{
+ PromptCloudBackup.forgetDrive();
+ CloudBackupSession.lock('googleDrive');
+ status('Velg Google-konto ved neste import eller eksport.');
+});
 $('drive-save-keys').addEventListener('click',()=>openDriveKeys(true));
 $('drive-load-keys').addEventListener('click',()=>openDriveKeys(false));
 

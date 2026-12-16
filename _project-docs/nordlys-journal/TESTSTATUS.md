@@ -96,3 +96,7 @@ JavaScript-syntaks og git diff kontrollert. Lokal nettleserkontroll bekrefter at
 
 ## 11. desember 2026 — visuell promptformatering
 Fire syntetiske tester bestått: promptbackup til tom lagring, samlet oppsett-rundtur, eldre/ugyldige formateringsdata og flytting/endring av prompt. Lokal nettleser: fet, understreking, fjerning av fet, promptbytte, omlasting, linjeskift, redigering med Bruk prompt av/på og Clear kontrollert. Visuell plassering ved avkryssingen kontrollert. Ingen ekte pasientdata, modellkall eller tilgang til brukerens Google Drive brukt.
+
+
+## 16. desember 2026 — Google Drive
+Simulert Google-innlogging og Drive-svar testet for gjenbruk, samtidige kall, vinduer, utløp, avvist tilgang og kontobytte. Ingen reell sikkerhetskopi overskrevet.

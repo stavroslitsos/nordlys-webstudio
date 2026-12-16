@@ -1,3 +1,4 @@
+import { connectDrive, driveGrant, forgetDrive } from '../core/drive-session.js?v=20261216-login';
 import { GOOGLE_CLIENT_ID } from "../../nordlys-google-config.js";
 const MICROSOFT_CLIENT_ID = "";
 const MICROSOFT_AUTHORITY = "https://login.microsoftonline.com/consumers/oauth2/v2.0";
@@ -480,7 +481,7 @@ function requestGoogleAccessToken() {
             finish(new Error("Google Drive app-storage permission was not granted."));
             return;
           }
-          finish(null, response.access_token);
+          finish(null, response);
         },
         error_callback: (error) => {
           const message = error?.type === "popup_failed_to_open"
@@ -507,6 +508,10 @@ async function googleDriveRequest(accessToken, url, options = {}) {
     cache: "no-store",
   });
   if (!response.ok) {
+    if (response.status === 401) {
+      forgetDrive(accessToken);
+      throw Object.assign(new Error("Google-innloggingen er utløpt. Prøv igjen for å logge inn på nytt."), {status:401});
+    }
     let message = `Google Drive error (${response.status})`;
     try {
       const details = await response.clone().json();
@@ -623,10 +628,13 @@ async function connect(provider, onStatus = () => {}) {
     onStatus("microsoftSignIn");
     return requestMicrosoftAccessToken();
   }
+  const client = googleClientId();
+  const existing = driveGrant(client);
+  if (existing) return existing;
   onStatus("googleSignIn");
   // Invoke the popup directly within the click when the SDK is ready.
   if (!window.google?.accounts?.oauth2) await loadGoogleIdentityServices();
-  return requestGoogleAccessToken();
+  return connectDrive(client, requestGoogleAccessToken);
 }
 
 async function downloadProviderFile(
@@ -861,7 +869,9 @@ export const PromptCloudBackup = Object.freeze({
   filename: PROMPT_BACKUP_FILENAME,
   generalTermsFilename: GENERAL_TERMS_BACKUP_FILENAME,
   workspacePresetsFilename: WORKSPACE_PRESETS_BACKUP_FILENAME,
-  prepareGoogleSignIn: loadGoogleIdentityServices,
+  prepareGoogleSignIn: async () => { if (!driveGrant(googleClientId())) await loadGoogleIdentityServices(); },
+  hasDriveSession: () => Boolean(driveGrant(googleClientId())),
+  forgetDrive,
   connect,
   inspectAvailableBackups,
   savePackageWithAccessToken,

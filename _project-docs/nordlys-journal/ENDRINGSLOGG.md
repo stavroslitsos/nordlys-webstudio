@@ -100,3 +100,7 @@ Flyttet eksisterende opptaks- og modellkontroller under avklaringsfeltet. Import
 
 ## 11. desember 2026 — visuell promptformatering
 Lagt til kompakt fet/understrek-toolbar og tilgjengelig teksteditor. Beholdt opprinnelig tekstfelt som integrasjon mot generering, inkludering/utelating og ordtelling. Formateringsområder valideres og følger eksport/import, omrekkefølge og samlet oppsett; eldre sikkerhetskopier støttes. HTML fra innliming/import kjøres ikke.
+
+
+## 16. desember 2026 — Google Drive
+Samlet innlogging for import og eksport, inkludert snarveier fra arbeidsrommet. Nytt kontobytte under Nøkler og oppsett.

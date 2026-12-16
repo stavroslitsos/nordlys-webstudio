@@ -2,7 +2,7 @@ import { readPortableSettings, applyPortableSettings, validatePortableSettings }
 import { syncNoteReview, splitNoteReview } from '../core/note-review.js?v=20261020-review';
 import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
 import { PromptManager } from "../promptManager.js?v=20261211-format";
-import { PromptCloudBackup } from "./prompt-cloud-backup.js";
+import { PromptCloudBackup } from "./prompt-cloud-backup.js?v=20261216-login";
 import { CloudBackupSession } from "./cloud-backup-session.js";
 import { registerWorkspaceDisposer } from "../core/workspace-disposal.js";
 import { createWorkspaceHistoryStore, SHARED_HISTORY_GROUP } from "../core/workspace-history-store.js?v=20261013-shared-history";
@@ -822,7 +822,7 @@ function initTopLevelManager() {
     frame.allow = "microphone; display-capture; clipboard-read; clipboard-write";
     const url = new URL(window.location.href);
     url.searchParams.set("workspacePresetFrame", definition.id);
-    url.searchParams.set("workspaceVersion", "20261215-drive");
+    url.searchParams.set("workspaceVersion", "20261216-login");
     url.hash = "";
     frame.src = url.toString();
     frameHost.appendChild(frame);
