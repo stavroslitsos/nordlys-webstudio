@@ -113,3 +113,5 @@ Samlet innlogging for import og eksport, inkludert snarveier fra arbeidsrommet. 
 - Gruppevalg per arbeidsrom, oppdaterte hurtigknapper, sekundærgenerator og mini-panel.
 - Begge grupper i prompt-JSON, Workspace set og samlet kryptert Drive-oppsett. Eldre promptfiler påvirker bare aktiv gruppe.
 - Cacheversjon 20261222-prompt-groups. Ingen pasientdata, nøkler eller private prompttekster lagt i Git.
+
+- Korrigering samme dag: gjenopprettet korte hurtigknappetekster på én rad. Fullstendige promptnavn beholdes i verktøytips/navnefelt. AB/N starter fortsatt som selvstendige duplikater.

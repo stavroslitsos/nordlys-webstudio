@@ -166,8 +166,8 @@ button:focus-visible{outline-color:#2563eb!important}
 .nj-prompt-coin-back { transform: rotateY(180deg); background: #167566; border-color: #90d6c6; }
 .nj-prompt-coin:focus-visible { outline: 3px solid #3263df; outline-offset: 3px; }
 .nj-prompt-group-name { font-size: 11px; color: #425667; white-space: nowrap; }
-#promptQuickSlots { flex-wrap: wrap; }
-#promptQuickSlots .prompt-quick-slot { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#promptQuickSlots { flex-wrap: nowrap; overflow-x: auto; }
+#promptQuickSlots .prompt-quick-slot { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .nj-prompt-coin-inner { transition: none; } }
 .nj-prompt-heading #customPromptTitle { margin-right: 0!important; }
 .nj-prompt-heading .nj-prompt-group-name { margin-right: auto; }

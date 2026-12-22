@@ -330,9 +330,8 @@ function renderPromptSlotTrigger() {
   promptSlotTriggerSlot.textContent = `${slot}.`;
   promptQuickSlots.forEach((button) => {
     const quickSlot = String(button.dataset.promptSlot || "");
-    button.dataset.defaultLabel ||= button.textContent;
-    const label = getSlotDisplayName(quickSlot) || button.dataset.defaultLabel;
-    button.textContent = label;
+    // Keep the original short captions; full names belong in the tooltip.
+    const label = getSlotDisplayName(quickSlot) || button.textContent.trim();
     button.title = label;
     button.setAttribute("aria-label", `Velg prompt ${quickSlot}: ${label}`);
     const active = quickSlot === slot;
