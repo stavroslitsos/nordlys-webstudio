@@ -1,3 +1,4 @@
+import { PromptManager } from './promptManager.js?v=20261222-prompt-groups';
 import { syncNoteReview, splitNoteReview } from './core/note-review.js?v=20261020-review';
 import { getRecordingLifecycle, requestRecordingAction, resetRecordingLifecycle } from './core/recording-lifecycle.js?v=20261204-call-audio';
 import { hasNonEmptyText } from './core/text-performance.js';
@@ -1594,7 +1595,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getEffectivePromptProfileId() {
-    return String(readLocal(PROMPT_PROFILE_STORAGE_KEY, '') || '').trim() || DEFAULT_PROMPT_PROFILE_ID;
+    return PromptManager.getPromptProfileId() || DEFAULT_PROMPT_PROFILE_ID;
   }
 
   function getPromptSlotNamesMap() {
@@ -3126,3 +3127,4 @@ document.addEventListener('DOMContentLoaded', () => {
   void initNoteProvider(getSelectedEffectiveNoteProvider());
   void initMiniControllerFeature();
 });
+

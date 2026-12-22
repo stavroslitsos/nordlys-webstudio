@@ -104,3 +104,12 @@ Lagt til kompakt fet/understrek-toolbar og tilgjengelig teksteditor. Beholdt opp
 
 ## 16. desember 2026 — Google Drive
 Samlet innlogging for import og eksport, inkludert snarveier fra arbeidsrommet. Nytt kontobytte under Nøkler og oppsett.
+
+
+
+## 22. desember 2026
+- AB/N-mynt ved Tilpasset prompt med uavhengige biblioteker for Aker Brygge og Nesbru.
+- Bevarende engangskopi av eksisterende prompter til begge grupper, inkludert navn og formatering.
+- Gruppevalg per arbeidsrom, oppdaterte hurtigknapper, sekundærgenerator og mini-panel.
+- Begge grupper i prompt-JSON, Workspace set og samlet kryptert Drive-oppsett. Eldre promptfiler påvirker bare aktiv gruppe.
+- Cacheversjon 20261222-prompt-groups. Ingen pasientdata, nøkler eller private prompttekster lagt i Git.

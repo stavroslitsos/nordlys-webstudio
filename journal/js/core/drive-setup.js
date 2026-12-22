@@ -1,11 +1,15 @@
-import { validateSetupBundle } from '../../nordlys-bundle.js?v=20261215-drive';
+import { validateSetupBundle } from '../../nordlys-bundle.js?v=20261222-prompt-groups';
 import { encryptKeys, decryptKeys } from '../../nordlys-crypto.js';
 
 // Compare with the actual encrypted file, never with counts from the UI.
 export function missingSections(previous, next) {
   const missing = [];
   if (Object.keys(previous.keys).some(k => previous.keys[k] && !next.keys[k])) missing.push('API-nøkler');
-  if (Object.entries(previous.prompts.slots).some(([k,v]) => v.trim() && !next.prompts.slots[k].trim())) missing.push('prompter');
+  const previousGroups = previous.prompts.groups || { [next.prompts.activeGroup || 'AB']: previous.prompts };
+  const nextGroups = next.prompts.groups || { [previous.prompts.activeGroup || 'AB']: next.prompts };
+  for (const [group, library] of Object.entries(previousGroups)) {
+    if (Object.entries(library.slots).some(([slot, text]) => text.trim() && !nextGroups[group]?.slots[slot]?.trim())) missing.push('prompter (' + group + ')');
+  }
   const ids = new Set(next.settings?.templates?.map(t => t.id));
   if (previous.settings?.templates?.some(t => !ids.has(t.id))) missing.push('maler og fraser');
   if (previous.masterRules?.trim() && !next.masterRules?.trim()) missing.push('felles regler');
@@ -38,3 +42,4 @@ export async function saveCompleteSetup({ drive, token, password, current, revis
   if (JSON.stringify(restored) !== JSON.stringify(bundle)) throw Error('Kontroll av samlet kopi mislyktes.');
   return saved.iv;
 }
+

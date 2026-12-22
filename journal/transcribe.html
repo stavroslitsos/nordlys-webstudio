@@ -2208,7 +2208,7 @@
 
 </style>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<link rel="stylesheet" href="./nordlys-workspace.css?v=20261211-format">
+<link rel="stylesheet" href="./nordlys-workspace.css?v=20261222-prompt-groups">
 </head>
 <body>
   <header class="nordlys-header"><a href="./index.html" class="nordlys-brand">N<span>Nordlys Journal</span></a><span>Arbeidsrom <small>· utviklingsversjon 0.1</small></span><a href="./veiledning.html" target="_blank" rel="noopener">Veiledning</a></header>
@@ -2914,6 +2914,11 @@
         <div class="column">
           <div class="bottom-section-header custom-prompt-header">
             <h3 id="customPromptTitle">Custom Prompt</h3>
+            <button type="button" id="promptGroupToggle" class="nj-prompt-coin" data-group="AB" aria-pressed="false" aria-label="Aker Brygge valgt. Bytt til Nesbru">
+              <span class="nj-prompt-coin-inner" aria-hidden="true"><span class="nj-prompt-coin-front">AB</span><span class="nj-prompt-coin-back">N</span></span>
+            </button>
+            <span id="promptGroupName" class="nj-prompt-group-name" aria-live="polite">Aker Brygge</span>
+            <select id="promptGroup" hidden aria-label="Promptgruppe"><option value="AB">Aker Brygge</option><option value="N">Nesbru</option></select>
 
             <label class="prompt-include-toggle">
               <input id="includePromptToggle" type="checkbox" checked />
@@ -3220,7 +3225,7 @@
     </div>
   </div>
   <!-- Preset runtime storage isolation must run before provider modules. -->
-  <script src="./js/features/workspace-preset-bootstrap.js"></script>
+  <script src="./js/features/workspace-preset-bootstrap.js?v=20261222-prompt-groups"></script>
 
   <!-- Caps Lock warning for prompt-list and Workspace Set passwords. -->
   <script type="module" src="./js/features/caps-lock-indicator.js"></script>
@@ -3236,12 +3241,12 @@
 
 
   <!-- Ensure main boot script runs after provider wiring -->
-  <script type="module" src="./js/main.js?v=20261211-format"></script>
+  <script type="module" src="./js/main.js?v=20261222-prompt-groups"></script>
 
   <!-- Secondary Note Generator (independent generation session beside the
        Recording Transcript). Loads after main.js so window.__app helpers
        (usage/cost formatting, supplementary date handling) are available. -->
-  <script type="module" src="./js/features/secondary-note.js?v=20261211-format"></script>
+  <script type="module" src="./js/features/secondary-note.js?v=20261222-prompt-groups"></script>
 
   <!-- Floating Mini Panel (multi-tab controller).
        Must load after main.js so window.__app exists by the time
@@ -3305,7 +3310,7 @@
 
   <script type="module" src="./js/features/editor-tools.js?v=20261113-no-redactor"></script>
   <!-- Prompt slot control extracted from inline transcribe.html logic -->
-  <script type="module" src="./js/features/prompt-slots-ui.js?v=20261216-login"></script>
+  <script type="module" src="./js/features/prompt-slots-ui.js?v=20261222-prompt-groups"></script>
 
   <!-- Shared history of successfully generated primary notes across workspaces -->
   <script type="module" src="./js/features/note-history.js?v=20261020-review"></script>
@@ -3315,13 +3320,14 @@
 
 
   <!-- Concurrent preset workspaces, preset backup, and preset toolbar. -->
-  <script type="module" src="./js/features/workspace-presets.js?v=20261216-login"></script>
+  <script type="module" src="./js/features/workspace-presets.js?v=20261222-prompt-groups"></script>
 
 
 
 <script type="module" src="./nordlys-workspace.js?v=20261216-login"></script>
 <script type="module" src="./js/features/clinical-templates-ui.js?v=20261216-login"></script>
 <script type="module" src="./js/features/supplementary-files-ui.js?v=20261113-no-redactor"></script>
-<script type="module" src="./js/features/prompt-formatting.js?v=20261211-format"></script>
+<script type="module" src="./js/features/prompt-formatting.js?v=20261222-prompt-groups"></script>
 </body>
 </html>
+

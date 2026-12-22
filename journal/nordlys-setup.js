@@ -1,12 +1,12 @@
-import { saveCompleteSetup } from './js/core/drive-setup.js?v=20261216-login';
-import { readPortableSettings, applyPortableSettings } from './js/core/portable-settings.js?v=20261204-call-audio';
+import { saveCompleteSetup } from './js/core/drive-setup.js?v=20261222-prompt-groups';
+import { readPortableSettings, applyPortableSettings } from './js/core/portable-settings.js?v=20261222-prompt-groups';
 import { readMasterRules, saveMasterRules } from './js/core/master-rules.js?v=20261016-helfo-kilder';
 import { CloudBackupSession } from './js/features/cloud-backup-session.js';
-import { setupBundle, validateSetupBundle } from './nordlys-bundle.js?v=20261211-format';
+import { setupBundle, validateSetupBundle } from './nordlys-bundle.js?v=20261222-prompt-groups';
 import { addPasswordManagerFields, offerPasswordSave } from './js/features/backup-password-manager.js?v=20261202-one-password';
 import { PromptCloudBackup } from './js/features/prompt-cloud-backup.js?v=20261216-login';
 import { encryptKeys, decryptKeys } from './nordlys-crypto.js';
-import { PromptManager } from './js/promptManager.js?v=20261211-format';
+import { PromptManager } from './js/promptManager.js?v=20261222-prompt-groups';
 const fields = {soniox_api_key:'soniox-key',openai_api_key:'openai-key',mistral_api_key:'mistral-key',requesty_api_key:'requesty-key',bedrock_backend_url:'bedrock-url',bedrock_backend_secret:'bedrock-secret'};
 const $ = id => document.getElementById(id);
 const status = message => { $('setup-status').textContent=message; };
@@ -56,7 +56,7 @@ function applyBundle(data){
 }
 function updatePromptCount(){
  const bundle=PromptManager.buildPromptExportBundle();
- $('setup-prompt-count').textContent=Object.values(bundle.slots).filter(text=>text.trim()).length+' av 20 utfylt';
+ $('setup-prompt-count').textContent=['AB','N'].map(group=>group+': '+Object.values(bundle.groups[group].slots).filter(text=>text.trim()).length+' av 20').join(' · ');
  const count=document.getElementById('setup-template-count');if(count)count.textContent=readPortableSettings().templates.length+' maler og fraser';
 }
 $('setup-import-prompts').addEventListener('click',()=>$('setup-prompt-file').click());
@@ -143,3 +143,4 @@ const query=new URLSearchParams(location.search);
 const transfer=query.get('drive') || query.get('templates');
 if(query.get('restore')==='drive' || transfer==='import')openDriveKeys(false);
 else if(transfer==='export')openDriveKeys(true);
+

@@ -137,3 +137,14 @@ Små B- og _-knapper ved Bruk prompt formaterer markert tekst visuelt. Promptens
 
 ## 16. desember 2026 — Google Drive
 Google-tilgang til Drive gjenbrukes i samme fane og tilknyttede oppsettsvinduer. Gyldighet begrenses av Google, med ett minutts sikkerhetsmargin. Bytt Google-konto nullstiller tilgangen. Krypteringspassordet er separat.
+
+
+
+## 22. desember 2026 — AB/N-promptgrupper
+En myntknapp rett ved Tilpasset prompt veksler mellom AB (Aker Brygge) og N (Nesbru). Hver gruppe har egne 20 prompttekster, navn, formatering og valgt plass. Hurtigknappene viser navn fra aktiv gruppe. Valget huskes per arbeidsrom og følger Workspace set og samlet oppsett. Sekundærgeneratoren og mini-panelet bruker aktiv gruppes bibliotek.
+
+Ved første åpning bevares eksisterende profil som AB, og en engangskopi opprettes for N. Kopieringen skjer først lokalt; eksisterende private prompter inngår aldri i Git. Deretter er gruppene uavhengige. En feil under kopiering/import rulles tilbake og fullføringsmerket skrives ikke før alle data er lagret.
+
+Promptformatet whisper.prompts v3 inkluderer groups.AB, groups.N og activeGroup, samt aktiv gruppes slots for eldre lesere. Ny import gjenoppretter begge grupper; eldre filer uten grupper erstatter bare den aktive gruppen. JSON, Workspace set og samlet kryptert Google Drive-oppsett tar med begge grupper. Ved videre arbeid må validering bevare begge, og Drive-kontroll må også oppdage bortfall av prompter i inaktiv gruppe. Bruk oppdatert Nordlys på alle maskiner før eksport fra en maskin med eldre programversjon.
+
+Programkode og manifest publiseres via Git. Private promptendringer overføres mellom maskiner gjennom eksisterende Eksporter/Importer alt til Drive; ingen automatisk sanntidssynkronisering er innført. Denne endringen overskriver ikke brukerens eksisterende Drive-kopi. Globale Regler gjelder fortsatt begge grupper.

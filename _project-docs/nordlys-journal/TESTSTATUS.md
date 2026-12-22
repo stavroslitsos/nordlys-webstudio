@@ -100,3 +100,13 @@ Fire syntetiske tester bestått: promptbackup til tom lagring, samlet oppsett-ru
 
 ## 16. desember 2026 — Google Drive
 Simulert Google-innlogging og Drive-svar testet for gjenbruk, samtidige kall, vinduer, utløp, avvist tilgang og kontobytte. Ingen reell sikkerhetskopi overskrevet.
+
+
+
+## 22. desember 2026 — AB/N
+- `node --test _project-docs/nordlys-journal/tests/*.test.mjs`: 40 av 40 bestått.
+- Nye tester dekker engangsmigrering, uavhengige tekster/navn/formatering/valg, flytting av promptplasser, overføring til tom enhet, eldre import, ugyldige grupper, tilbakerulling ved lagringsfeil og oppdagelse av manglende innhold i inaktiv gruppe før Drive-eksport.
+- Portable arbeidsrom beholder gruppe og promptplass; pasientfelt filtreres fortsatt bort.
+- Eksisterende tester for notatstrømming, masterregler, formatering og Google-innlogging består.
+- Brukerens private Drive-kopi er ikke overskrevet. Ingen faktiske kliniske API-kall utført.
+- Live nettleserkontroll følger etter publisering; resultat føres inn etter kontroll.

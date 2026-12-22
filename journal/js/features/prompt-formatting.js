@@ -1,4 +1,4 @@
-import { PromptManager } from '../promptManager.js?v=20261211-format';
+import { PromptManager } from '../promptManager.js?v=20261222-prompt-groups';
 
 function init() {
   const source = document.getElementById('customPrompt');
@@ -89,3 +89,4 @@ function init() {
   render();
 }
 if(document.readyState==='complete')init();else window.addEventListener('load',init,{once:true});
+

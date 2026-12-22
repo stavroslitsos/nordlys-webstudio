@@ -3,6 +3,7 @@
 export const PromptManager = (() => {
   const PROMPT_PROFILE_STORAGE_KEY = "prompt_profile_id";
   const DEFAULT_PROFILE_ID = "default";
+  const GROUP_KEY = "nordlys_prompt_group_v1";
   const PROMPT_SLOT_COUNT = 20;
 
   function readLocalStorage(key, fallback = "") {
@@ -43,7 +44,7 @@ export const PromptManager = (() => {
   }
 
   function getEffectiveProfileId(profileId) {
-    return normalizeProfileId(profileId) || DEFAULT_PROFILE_ID;
+    return normalizeProfileId(profileId) || getPromptProfileId() || DEFAULT_PROFILE_ID;
   }
 
   function getSlotNamesStorageKey(profileId) {
@@ -116,8 +117,71 @@ export const PromptManager = (() => {
     return hash.toString();
   }
 
-  function getPromptProfileId() {
+  function getBaseProfileId() {
     return normalizeProfileId(readLocalStorage(PROMPT_PROFILE_STORAGE_KEY, ""));
+  }
+
+  function getPromptGroup() {
+    return readLocalStorage(GROUP_KEY, "AB") === "N" ? "N" : "AB";
+  }
+
+  function getGroupProfileId(group) {
+    const base = getBaseProfileId() || DEFAULT_PROFILE_ID;
+    return group === "N" ? `${base}::nordlys-N` : base;
+  }
+
+  function getPromptProfileId() {
+    return getPromptGroup() === "N" ? getGroupProfileId("N") : getBaseProfileId();
+  }
+
+  // Stage changes first. A failed write must never mark migration/import complete.
+  function commitStorage(entries) {
+    const previous = entries.map(([key]) => [key, localStorage.getItem(key)]);
+    try {
+      entries.forEach(([key, value]) => localStorage.setItem(key, String(value)));
+    } catch (error) {
+      previous.reverse().forEach(([key, value]) => {
+        try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch {}
+      });
+      throw error;
+    }
+  }
+
+  function readProfileBundle(profileId) {
+    const slots = {}, formatting = {};
+    for (let i = 1; i <= PROMPT_SLOT_COUNT; i++) {
+      slots[i] = getSlotPromptValue(i, profileId);
+      formatting[i] = getPromptFormatting(i, profileId);
+    }
+    return { slots, formatting, slotNames: loadSlotNames(profileId), selectedSlot: getSelectedPromptSlot(profileId) };
+  }
+
+  function profileEntries(profileId, bundle) {
+    const entries = [];
+    for (let i = 1; i <= PROMPT_SLOT_COUNT; i++) {
+      entries.push([getPromptStorageKey(i, profileId), bundle.slots[i]]);
+      entries.push([getPromptStorageKey(i, profileId) + "::format", JSON.stringify(bundle.formatting[i])]);
+    }
+    entries.push([getSlotNamesStorageKey(profileId), JSON.stringify(bundle.slotNames)]);
+    if (bundle.selectedSlot) entries.push([getSelectedSlotStorageKey(profileId), bundle.selectedSlot]);
+    return entries;
+  }
+
+  function ensurePromptGroups() {
+    ensurePromptProfileId();
+    const marker = `nordlys_prompt_groups_initialized::${getBaseProfileId()}`;
+    if (readLocalStorage(marker) === "1") return;
+    const original = readProfileBundle(getGroupProfileId("AB"));
+    commitStorage([...profileEntries(getGroupProfileId("N"), original), [marker, "1"]]);
+  }
+
+  function setPromptGroup(group) {
+    if (group !== "AB" && group !== "N") throw new Error("Ukjent promptgruppe.");
+    ensurePromptGroups();
+    const previousProfileId = getPromptProfileId();
+    commitStorage([[GROUP_KEY, group]]);
+    emitPromptManagerEvent("prompt-profile-changed", { previousProfileId, profileId: getPromptProfileId(), group });
+    return group;
   }
 
   function getLegacyNamespaceHash() {
@@ -182,7 +246,7 @@ export const PromptManager = (() => {
       removeLocalStorage(PROMPT_PROFILE_STORAGE_KEY);
     }
 
-    const active = next || "";
+    const active = getPromptProfileId();
     emitPromptManagerEvent("prompt-profile-changed", {
       previousProfileId: previous,
       profileId: active,
@@ -193,8 +257,8 @@ export const PromptManager = (() => {
   }
 
   function ensurePromptProfileId() {
-    const existing = getPromptProfileId();
-    if (existing) return existing;
+    const existing = getBaseProfileId();
+    if (existing) return getPromptProfileId();
     // Prompt profiles are now an internal compatibility detail. Existing
     // named profiles keep their namespace, while browsers without one move
     // their legacy API-key-based prompts into the single default namespace.
@@ -326,26 +390,13 @@ export const PromptManager = (() => {
   }
 
   function buildPromptExportBundle() {
-    const profileId = ensurePromptProfileId();
-
-    const slots = {};
-    for (let i = 1; i <= PROMPT_SLOT_COUNT; i++) {
-      const key = getPromptStorageKey(String(i));
-      slots[String(i)] = readLocalStorage(key, "");
-    }
-
-    const formatting = Object.fromEntries(Object.keys(slots).map(slot => [slot, getPromptFormatting(slot)]));
-    const slotNames = loadSlotNames(profileId);
-    const hasAnySlotNames = slotNames && Object.keys(slotNames).length > 0;
-
+    ensurePromptGroups();
+    const groups = Object.fromEntries(["AB", "N"].map(group => [group, readProfileBundle(getGroupProfileId(group))]));
+    const activeGroup = getPromptGroup();
     return {
-      schema: "whisper.prompts",
-      version: 2,
-      exportedAt: new Date().toISOString(),
-      profileId,
-      slots,
-      formatting,
-      ...(hasAnySlotNames ? { slotNames } : {})
+      schema: "whisper.prompts", version: 3, exportedAt: new Date().toISOString(),
+      profileId: getPromptProfileId(), activeGroup, groups,
+      ...groups[activeGroup],
     };
   }
 
@@ -375,7 +426,7 @@ export const PromptManager = (() => {
     return true;
   }
 
-  function validatePromptImportBundle(parsed) {
+  function validatePromptImportBundle(parsed, nested = false) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new Error("The backup is empty or has an unsupported format.");
     }
@@ -408,6 +459,14 @@ export const PromptManager = (() => {
       }
     }
 
+    let groups;
+    if (parsed.groups !== undefined && !nested) {
+      if (!parsed.groups || !parsed.groups.AB || !parsed.groups.N || !["AB", "N"].includes(parsed.activeGroup)) {
+        throw new Error("Sikkerhetskopien må inneholde både AB og N og en gyldig aktiv gruppe.");
+      }
+      groups = Object.fromEntries(["AB", "N"].map(group => [group, validatePromptImportBundle(parsed.groups[group], true)]));
+    }
+
     return {
       schema: String(parsed.schema || ""),
       version: Number(parsed.version || 1),
@@ -416,6 +475,8 @@ export const PromptManager = (() => {
       slots,
       formatting: Object.fromEntries(Object.keys(slots).map(slot => [slot, validateFormatting(parsed.formatting?.[slot], slots[slot])])),
       slotNames,
+      selectedSlot: String(normalizeSlotNumber(parsed.selectedSlot) || 1),
+      ...(groups ? { groups, activeGroup: parsed.activeGroup } : {}),
     };
   }
 
@@ -427,25 +488,24 @@ export const PromptManager = (() => {
     if (options.confirm !== false) {
       let message = String(options.confirmMessage || "").trim();
       if (!message) {
-        message = "Replace all 20 prompts and labels saved in this browser?";
+        message = bundle.groups ? "Erstatt begge promptgruppene (AB og N) med sikkerhetskopien?" : "Erstatt de 20 promptene i aktiv gruppe? Den andre gruppen beholdes.";
       }
       if (!window.confirm(message)) return false;
     }
 
-    for (let i = 1; i <= PROMPT_SLOT_COUNT; i++) {
-      const key = String(i);
-      writeLocalStorage(getPromptStorageKey(key), bundle.slots[key]);
-      setPromptFormatting(key, bundle.formatting[key]);
-    }
-
-    if (Object.keys(bundle.slotNames).length > 0) {
-      saveSlotNames(profileId, bundle.slotNames);
+    if (bundle.groups) {
+      const entries = ["AB", "N"].flatMap(group => profileEntries(getGroupProfileId(group), bundle.groups[group]));
+      entries.push([`nordlys_prompt_groups_initialized::${getBaseProfileId()}`, "1"], [GROUP_KEY, bundle.activeGroup]);
+      commitStorage(entries);
+      emitPromptManagerEvent("prompt-profile-changed", { profileId: getPromptProfileId(), group: getPromptGroup() });
     } else {
-      clearSlotNames(profileId);
+      // Older files replace only the visible group; the other clinic is retained.
+      ensurePromptGroups();
+      commitStorage(profileEntries(profileId, bundle));
     }
 
     emitPromptManagerEvent("prompt-slots-imported", {
-      profileId,
+      profileId: getPromptProfileId(),
       sourceProfileId,
       slotCount: PROMPT_SLOT_COUNT,
       hasSlotNames: Object.keys(bundle.slotNames).length > 0,
@@ -581,6 +641,10 @@ export const PromptManager = (() => {
 
   return {
     PROMPT_SLOT_COUNT,
+    getPromptGroup,
+    setPromptGroup,
+    ensurePromptGroups,
+    getGroupProfileId,
     validateFormatting,
     getPromptFormatting,
     setPromptFormatting,
@@ -607,3 +671,4 @@ export const PromptManager = (() => {
     importPromptsFromFile,
   };
 })();
+

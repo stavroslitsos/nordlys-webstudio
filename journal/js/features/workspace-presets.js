@@ -1,7 +1,7 @@
-import { readPortableSettings, applyPortableSettings, validatePortableSettings } from '../core/portable-settings.js?v=20261204-call-audio';
+import { readPortableSettings, applyPortableSettings, validatePortableSettings } from '../core/portable-settings.js?v=20261222-prompt-groups';
 import { syncNoteReview, splitNoteReview } from '../core/note-review.js?v=20261020-review';
 import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
-import { PromptManager } from "../promptManager.js?v=20261211-format";
+import { PromptManager } from "../promptManager.js?v=20261222-prompt-groups";
 import { PromptCloudBackup } from "./prompt-cloud-backup.js?v=20261216-login";
 import { CloudBackupSession } from "./cloud-backup-session.js";
 import { registerWorkspaceDisposer } from "../core/workspace-disposal.js";
@@ -22,7 +22,7 @@ const VALUE_IDS = [
   "transcribeProvider", "sonioxSpeakerLabels", "sonioxRegion", "audioCaptureMode",
   "noteProvider", "noteProviderMode", "openaiModel",
   "bedrockModel", "requestyModel", "gpt5Reasoning",
-  "requestyNanoReasoning", "promptSlot",
+  "requestyNanoReasoning", "promptGroup", "promptSlot",
   "autoCopyModeSelect", "secondaryProvider", "secondaryMode",
   "secondaryOpenaiModel", "secondaryOpenaiReasoning",
   "secondaryBedrockModel", "secondaryRequestyModel", "secondaryNanoReasoning",
@@ -822,7 +822,7 @@ function initTopLevelManager() {
     frame.allow = "microphone; display-capture; clipboard-read; clipboard-write";
     const url = new URL(window.location.href);
     url.searchParams.set("workspacePresetFrame", definition.id);
-    url.searchParams.set("workspaceVersion", "20261216-login");
+    url.searchParams.set("workspaceVersion", "20261222-prompt-groups");
     url.hash = "";
     frame.src = url.toString();
     frameHost.appendChild(frame);
@@ -1475,6 +1475,7 @@ function initTopLevelManager() {
     return {
       schema: PRESET_SCHEMA, version: PRESET_VERSION, exportedAt: new Date().toISOString(),
       promptProfileId,
+      promptGroups: PromptManager.buildPromptExportBundle(),
       presets: definitions.map((item) => ({
         name: item.name,
         historyGroup: historyGroupAliases.get(historyGroupIdFor(item.id)),
@@ -1519,7 +1520,7 @@ function initTopLevelManager() {
       const n = Number(slot); if (!Number.isInteger(n) || n < 1 || n > 20) return;
       prompts[String(n)] = { text: String(item?.text || "").slice(0, 100000), label: String(item?.label || "").slice(0, 120), formatting: PromptManager.validateFormatting(item?.formatting, String(item?.text || "").slice(0, 100000)) };
     });
-    return { presets, prompts, promptProfileId: String(bundle.promptProfileId || ""), ...(bundle.library ? {library:validatePortableSettings(bundle.library)} : {}) };
+    return { presets, prompts, ...(bundle.promptGroups ? { promptGroups: PromptManager.validatePromptImportBundle(bundle.promptGroups) } : {}), promptProfileId: String(bundle.promptProfileId || ""), ...(bundle.library ? {library:validatePortableSettings(bundle.library)} : {}) };
   }
 
   function importPromptDependencies(prompts) {
@@ -1548,7 +1549,10 @@ function initTopLevelManager() {
     workspaceMutationPending = true;
     try {
     if(validated.library){applyPortableSettings(validated.library);window.dispatchEvent(new Event("nordlys-settings-imported"));}
-    if (importPrompts) importPromptDependencies(validated.prompts);
+    if (importPrompts) {
+      if (validated.promptGroups) PromptManager.importPromptsFromBundle(validated.promptGroups, { confirm: false });
+      else importPromptDependencies(validated.prompts);
+    }
     if (mode === "replace") {
       const oldRuntimes = [...runtimes.values()];
       await Promise.allSettled(
@@ -1860,3 +1864,4 @@ if (document.readyState === "loading") {
 } else {
   bootWorkspacePresets();
 }
+

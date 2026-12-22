@@ -1,6 +1,6 @@
 import { TEMPLATE_STORAGE_KEY, validateTemplates, mergeTemplates } from './clinical-templates.js?v=20261030b';
 export const WORKSPACES_KEY = 'whisper_workspace_presets_v1';
-const valueIds = ['audioCaptureMode','transcribeProvider','sonioxSpeakerLabels','sonioxRegion','noteProvider','noteProviderMode','openaiModel','bedrockModel','requestyModel','gpt5Reasoning','requestyNanoReasoning','promptSlot','autoCopyModeSelect','secondaryProvider','secondaryMode','secondaryOpenaiModel','secondaryOpenaiReasoning','secondaryBedrockModel','secondaryRequestyModel','secondaryNanoReasoning','secondaryPromptSelect'];
+const valueIds = ['audioCaptureMode','transcribeProvider','sonioxSpeakerLabels','sonioxRegion','noteProvider','noteProviderMode','openaiModel','bedrockModel','requestyModel','gpt5Reasoning','requestyNanoReasoning','promptGroup','promptSlot','autoCopyModeSelect','secondaryProvider','secondaryMode','secondaryOpenaiModel','secondaryOpenaiReasoning','secondaryBedrockModel','secondaryRequestyModel','secondaryNanoReasoning','secondaryPromptSelect'];
 const checkIds = ['autoClearSupplementaryToggle','supplementaryDateToggle','autoClearNoteToggle','autoGenerateToggle','includePromptToggle','secondarySourceDateToggle','secondaryAutoTransferToggle','secondaryClearOnGenerateToggle'];
 const preferenceKeys = ['siteLanguage','auto_clear_note','nordlys_google_client_id'];
 export function cleanConfig(config) {
@@ -33,3 +33,4 @@ export function applyPortableSettings(data,storage=localStorage) {
  for(const [key,value]of Object.entries(safe.preferences||{}))storage.setItem(key,value);
  return safe;
 }
+

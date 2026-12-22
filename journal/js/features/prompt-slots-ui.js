@@ -1,5 +1,5 @@
 import { addPasswordManagerFields, offerPasswordSave } from "./backup-password-manager.js?v=20261202-one-password";
-import { PromptManager } from "../promptManager.js?v=20261211-format";
+import { PromptManager } from "../promptManager.js?v=20261222-prompt-groups";
 import { PromptCloudBackup } from "./prompt-cloud-backup.js?v=20261216-login";
 import { CloudBackupSession } from "./cloud-backup-session.js";
 
@@ -14,6 +14,9 @@ const customPromptTextarea = document.getElementById("customPrompt");
 const clearPromptButton = document.getElementById("clearPromptButton");
 const copyPromptButton = document.getElementById("copyPromptButton");
 const promptSlotNameInput = document.getElementById("promptSlotName");
+const promptGroupSelect = document.getElementById("promptGroup");
+const promptGroupToggle = document.getElementById("promptGroupToggle");
+const promptGroupName = document.getElementById("promptGroupName");
 const promptQuickSlots = Array.from(document.querySelectorAll("[data-prompt-slot]"));
 
 const promptExportBtn = document.getElementById("promptExportBtn");
@@ -53,7 +56,7 @@ const PROMPT_BACKUP_TEXT = {
     exportTitle: "Export prompts",
     importTitle: "Import prompts",
     exportNotice: "Google Drive saves the entire setup. A local JSON file contains prompts only.",
-    importNotice: "Import replaces the 20 prompt slots and their names.",
+    importNotice: "New backups replace AB and N. Older backups replace only the active group.",
     exportJson: "Export as JSON file",
     importJson: "Import from JSON file",
     exportJsonHelp: "Uses the existing method and saves a readable JSON file on this device. Store the file securely.",
@@ -105,7 +108,7 @@ const PROMPT_BACKUP_TEXT = {
     exportFailed: "Prompt export failed: {error}",
     importFailed: "Prompt import failed: {error}",
     invalidJson: "Prompt import failed: the file is not valid JSON.",
-    replaceSaved: "Replace all 20 prompts and labels currently saved in this browser?",
+    replaceSaved: "Import this backup? AB/N backups replace both groups; older files replace only the active group.",
     replaceGeneralTerms: "The available General terms backup will also replace General terms for this tab. Specific terms will not be changed.",
   },
   no: {
@@ -113,7 +116,7 @@ const PROMPT_BACKUP_TEXT = {
     exportTitle: "Eksporter prompter",
     importTitle: "Importer prompter",
     exportNotice: "Google Drive lagrer hele oppsettet. En lokal JSON-fil inneholder bare prompter.",
-    importNotice: "Import erstatter alle 20 promptplassene og navnene deres.",
+    importNotice: "Nye kopier erstatter både AB og N. Eldre kopier erstatter bare aktiv gruppe.",
     exportJson: "Eksporter som JSON-fil",
     importJson: "Importer fra JSON-fil",
     exportJsonHelp: "Bruker den eksisterende metoden og lagrer en lesbar JSON-fil på denne enheten. Oppbevar filen sikkert.",
@@ -165,7 +168,7 @@ const PROMPT_BACKUP_TEXT = {
     exportFailed: "Eksport av prompter mislyktes: {error}",
     importFailed: "Import av prompter mislyktes: {error}",
     invalidJson: "Import av prompter mislyktes: filen inneholder ikke gyldig JSON.",
-    replaceSaved: "Erstatt alle 20 promptene og navnene som er lagret i denne nettleseren?",
+    replaceSaved: "Importer promptkopien? AB/N-kopier erstatter begge grupper. Eldre kopier erstatter bare aktiv gruppe.",
     replaceGeneralTerms: "Den tilgjengelige kopien av Generelle begreper vil også erstatte innholdet i feltet for denne fanen. Spesifikke begreper endres ikke.",
   },
 };
@@ -326,7 +329,13 @@ function renderPromptSlotTrigger() {
   const slot = getCurrentSlot();
   promptSlotTriggerSlot.textContent = `${slot}.`;
   promptQuickSlots.forEach((button) => {
-    const active = String(button.dataset.promptSlot || "") === slot;
+    const quickSlot = String(button.dataset.promptSlot || "");
+    button.dataset.defaultLabel ||= button.textContent;
+    const label = getSlotDisplayName(quickSlot) || button.dataset.defaultLabel;
+    button.textContent = label;
+    button.title = label;
+    button.setAttribute("aria-label", `Velg prompt ${quickSlot}: ${label}`);
+    const active = quickSlot === slot;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", active ? "true" : "false");
   });
@@ -935,6 +944,41 @@ async function runPromptCloudAction() {
   }
 }
 
+function renderPromptGroup() {
+  const group = PromptManager.getPromptGroup();
+  if (promptGroupSelect) promptGroupSelect.value = group;
+  if (promptGroupName) promptGroupName.textContent = group === "N" ? "Nesbru" : "Aker Brygge";
+  if (!promptGroupToggle) return;
+  promptGroupToggle.dataset.group = group;
+  promptGroupToggle.setAttribute("aria-pressed", String(group === "N"));
+  const label = group === "N" ? "Nesbru valgt. Bytt til Aker Brygge" : "Aker Brygge valgt. Bytt til Nesbru";
+  promptGroupToggle.setAttribute("aria-label", label);
+  promptGroupToggle.title = label;
+}
+
+function changePromptGroup(group) {
+  try {
+    // Commit the current label before the new profile becomes active.
+    if (promptSlotNameInput) PromptManager.setSlotDisplayName(getCurrentSlot(), promptSlotNameInput.value, getCurrentProfileId());
+    PromptManager.setPromptGroup(group);
+    closePromptSlotPopover();
+  } catch (error) {
+    setPromptBackupStatus("Kunne ikke bytte promptgruppe. Kontroller at nettleseren har ledig lagringsplass.", true);
+  }
+  renderPromptGroup();
+}
+
+try { PromptManager.ensurePromptGroups(); }
+catch { setPromptBackupStatus("Kunne ikke klargjøre AB/N. Eksporter eksisterende prompter før du frigjør lagringsplass.", true); }
+renderPromptGroup();
+promptGroupToggle?.addEventListener("click", () => {
+  changePromptGroup(PromptManager.getPromptGroup() === "N" ? "AB" : "N");
+  promptGroupSelect?.dispatchEvent(new Event("change", { bubbles: true }));
+});
+promptGroupSelect?.addEventListener("change", () => {
+  if (promptGroupSelect.value !== PromptManager.getPromptGroup()) changePromptGroup(promptGroupSelect.value);
+});
+
 restorePersistedSelectedSlot();
 renderPromptSlotTrigger();
 renderPromptSlotPopover();
@@ -1165,6 +1209,7 @@ window.addEventListener("prompt-profile-changed", (event) => {
   const currentProfileId = getEffectiveProfileId();
   if (nextProfileId && nextProfileId !== currentProfileId) return;
 
+  renderPromptGroup();
   restorePersistedSelectedSlot();
   reloadCurrentPromptSlot();
   syncNameInputForCurrentSlot();
@@ -1212,6 +1257,8 @@ window.addEventListener("prompt-slots-imported", (event) => {
   const eventProfileId = String(detail.profileId || "").trim();
   if (eventProfileId && eventProfileId !== getEffectiveProfileId()) return;
 
+  renderPromptGroup();
+  restorePersistedSelectedSlot();
   reloadCurrentPromptSlot();
   syncNameInputForCurrentSlot();
   renderPromptSlotTrigger();
@@ -1233,3 +1280,13 @@ window.addEventListener("prompt-slots-reordered", (event) => {
 });
 
 syncMiniPanelPromptApi();
+
+
+window.addEventListener("storage", (event) => {
+  const groupKey = window.__workspacePresetFrame
+    ? `whisper_workspace_runtime::${window.__workspacePresetRuntimeId}::nordlys_prompt_group_v1`
+    : "nordlys_prompt_group_v1";
+  if (event.key === groupKey) {
+    window.dispatchEvent(new CustomEvent("prompt-profile-changed", { detail: { profileId: getCurrentProfileId() } }));
+  }
+});

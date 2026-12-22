@@ -34,6 +34,7 @@
   ]);
   const workspaceLocalExactKeys = new Set([
     "redactor_visible",
+    "nordlys_prompt_group_v1",
     "auto_clear_supplementary",
     "auto_clear_note",
   ]);
@@ -87,3 +88,4 @@
     },
   });
 })();
+
