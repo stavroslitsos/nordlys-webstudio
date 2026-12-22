@@ -822,7 +822,7 @@ function initTopLevelManager() {
     frame.allow = "microphone; display-capture; clipboard-read; clipboard-write";
     const url = new URL(window.location.href);
     url.searchParams.set("workspacePresetFrame", definition.id);
-    url.searchParams.set("workspaceVersion", "20261222-prompt-groups");
+    url.searchParams.set("workspaceVersion", "20261222-short-prompts");
     url.hash = "";
     frame.src = url.toString();
     frameHost.appendChild(frame);
