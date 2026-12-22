@@ -109,4 +109,5 @@ Simulert Google-innlogging og Drive-svar testet for gjenbruk, samtidige kall, vi
 - Portable arbeidsrom beholder gruppe og promptplass; pasientfelt filtreres fortsatt bort.
 - Eksisterende tester for notatstrømming, masterregler, formatering og Google-innlogging består.
 - Brukerens private Drive-kopi er ikke overskrevet. Ingen faktiske kliniske API-kall utført.
-- Live nettleserkontroll følger etter publisering; resultat føres inn etter kontroll.
+- Live Chrome-kontroll etter publisering av 70782be: mynten vises rett ved Tilpasset prompt, AB → N virker, N beholdes etter ny innlasting, og N → AB gjenoppretter opprinnelig synlig prompttekst uendret. Ingen nettleserfeil registrert. Kontroll utført i separat fane; brukerens opprinnelige arbeidsrom ble ikke lastet på nytt.
+- Automatisk museklikk rullet først knappen under den faste toppmenyen. Etter riktig rulleposisjon fungerte museklikk; tastaturaktivering med Enter ble også kontrollert. Ingen programfeil ble bekreftet.
