@@ -111,3 +111,7 @@ Simulert Google-innlogging og Drive-svar testet for gjenbruk, samtidige kall, vi
 - Brukerens private Drive-kopi er ikke overskrevet. Ingen faktiske kliniske API-kall utført.
 - Live Chrome-kontroll etter publisering av 70782be: mynten vises rett ved Tilpasset prompt, AB → N virker, N beholdes etter ny innlasting, og N → AB gjenoppretter opprinnelig synlig prompttekst uendret. Ingen nettleserfeil registrert. Kontroll utført i separat fane; brukerens opprinnelige arbeidsrom ble ikke lastet på nytt.
 - Automatisk museklikk rullet først knappen under den faste toppmenyen. Etter riktig rulleposisjon fungerte museklikk; tastaturaktivering med Enter ble også kontrollert. Ingen programfeil ble bekreftet.
+
+
+### Korte hurtigknapper — korrigering 22. desember
+Live Chrome-kontroll etter c02e466: alle ni originale korte knappetekster vises på én rad i både AB og N. På kontrollert skjerm var knapperadens innholdsbredde og tilgjengelige bredde begge 816 px, uten horisontal overløp. Samme valgte startprompt var identisk i AB og N. Gruppebibliotekene er fortsatt uavhengige. GitHub Pages-publiseringen fullført uten feil.
